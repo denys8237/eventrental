@@ -1,0 +1,43 @@
+sequenceDiagram
+    autonumber
+    title UML послідовність — повний цикл прокату обладнання
+
+    actor O as Організатор
+    participant RS as RentalRequestService
+    participant RR as RentalRequest
+    participant RM as Менеджер прокату
+    participant AS as IDostupnistObladnannia
+    participant ES as EquipmentSetService
+    participant I as Монтажник
+    participant IS as InstallationService
+    participant DS as DamageService
+
+    O->>RS: createRequest(Event)
+    RS->>RR: new RentalRequest(Event)
+    RR-->>RS: статус NEW
+    RS-->>O: RentalRequest та номер заявки
+
+    O->>RS: addPosition(request, equipmentId, quantity)
+    RS->>RR: додати RequestItem до RentalRequest
+
+    RM->>AS: checkAvailability(request)
+    AS-->>RM: доступна кількість для кожної позиції
+    RM->>ES: formSet(request)
+    ES->>RR: призначити конкретні EquipmentItem
+    ES->>RR: NEW -> EQUIPMENT_SET_READY
+    ES-->>RM: комплект сформовано
+
+    I->>IS: startInstallation(request)
+    IS->>RR: EQUIPMENT_SET_READY -> INSTALLATION_IN_PROGRESS
+    I->>IS: completeInstallation(request)
+    I->>IS: startDismantling(request)
+    IS->>RR: INSTALLATION_IN_PROGRESS -> AWAITING_INSPECTION
+
+    RM->>DS: reportDamage(request, itemId, description)
+    DS->>RR: зафіксувати DamageReport
+    DS-->>RM: одиниця має стан DAMAGED
+
+    RM->>ES: completeReturn(request)
+    ES->>RR: перевірити всі одиниці комплекту
+    ES->>RR: AWAITING_INSPECTION -> COMPLETED
+    ES-->>RM: повернення підтверджено

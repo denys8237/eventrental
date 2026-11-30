@@ -1,0 +1,47 @@
+package com.eventrental.model;
+
+import com.eventrental.state.*;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+
+/** Заявка на прокат обладнання. */
+public class RentalRequest {
+    private final UUID id = UUID.randomUUID();
+    private final Event event;
+    private final List<RequestPosition> positions;
+    private final List<DamageReport> damageReports = new ArrayList<>();
+    private EquipmentSet equipmentSet;
+    private RentalRequestStatus status;
+    private RentalRequestState state;
+
+    public RentalRequest(Event event) {
+        if (event == null) throw new IllegalArgumentException("Захід обов'язковий.");
+        if (event.getEventDate().isBefore(LocalDate.now())) throw new IllegalArgumentException("Дата заходу не може бути минулою.");
+        this.event = event;
+        this.positions = new ArrayList<>();
+        this.status = RentalRequestStatus.NEW;
+        this.state = new NewState();
+    }
+
+    public UUID getId() { return id; }
+    public Event getEvent() { return event; }
+    public List<RequestPosition> getPositions() { return positions; }
+    public List<DamageReport> getDamageReports() { return Collections.unmodifiableList(damageReports); }
+    public EquipmentSet getEquipmentSet() { return equipmentSet; }
+    public RentalRequestStatus getStatus() { return status; }
+    public RentalRequestState getState() { return state; }
+
+    public void addPosition(RequestPosition position) {
+        if (status != RentalRequestStatus.NEW) throw new IllegalStateException("Позиції можна змінювати лише у стані NEW.");
+        if (position == null) throw new IllegalArgumentException("Позиція заявки обов'язкова.");
+        positions.add(position);
+    }
+
+    public void setEquipmentSet(EquipmentSet equipmentSet) { this.equipmentSet = equipmentSet; }
+    public void setStatus(RentalRequestStatus status) { this.status = status; }
+    public void setState(RentalRequestState state) { this.state = state; }
+    public void addDamageReport(DamageReport damageReport) { damageReports.add(damageReport); }
+}

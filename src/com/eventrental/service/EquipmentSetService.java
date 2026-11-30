@@ -1,0 +1,75 @@
+package com.eventrental.service;
+
+import com.eventrental.model.*;
+import com.eventrental.repository.*;
+import com.eventrental.state.EquipmentSetReadyState;
+import java.util.Map;
+
+/** Формує комплект, виконує монтажні переходи повернення. */
+public class EquipmentSetService {
+    private final EquipmentRepository equipmentRepository;
+    private final RentalRequestRepository requestRepository;
+    private final AvailabilityService availabilityService;
+
+    public EquipmentSetService(EquipmentRepository equipmentRepository, RentalRequestRepository requestRepository,
+                               AvailabilityService availabilityService) {
+        this.equipmentRepository = equipmentRepository;
+        this.requestRepository = requestRepository;
+        this.availabilityService = availabilityService;
+    }
+
+    public OperationResult formSet(RentalRequest request) {
+        if (request == null) return OperationResult.failure("Заявку не знайдено.");
+        if (!request.getState().canFormEquipmentSet()) return OperationResult.failure("Комплект у поточному стані сформувати неможливо.");
+        if (request.getPositions().isEmpty()) return OperationResult.failure("Заявка не містить позицій.");
+
+        Map<String, Integer> availability = availabilityService.checkAvailability(request);
+        for (RequestPosition position : request.getPositions()) {
+            int available = availability.getOrDefault(position.getEquipment().getId(), 0);
+            if (available < position.getRequestedQuantity()) {
+                return OperationResult.failure("Недостатньо доступного обладнання: " + position.getEquipment().getName());
+            }
+        }
+
+        EquipmentSet equipmentSet = new EquipmentSet(request);
+        for (RequestPosition position : request.getPositions()) {
+            int count = 0;
+            for (EquipmentItem item : position.getEquipment().getItems()) {
+                if (count >= position.getRequestedQuantity()) break;
+                if (item.getStatus() != EquipmentItemStatus.AVAILABLE) continue;
+                boolean reservedByOtherRequest = false;
+                for (RentalRequest other : requestRepository.findAll()) {
+                    if (other.getId().equals(request.getId()) || other.getEquipmentSet() == null) continue;
+                    if (other.getEvent().getEventDate().equals(request.getEvent().getEventDate())
+                            && other.getEquipmentSet().getItems().contains(item)) reservedByOtherRequest = true;
+                }
+                if (!reservedByOtherRequest) {
+                    item.setStatus(EquipmentItemStatus.RESERVED);
+                    equipmentSet.addItem(item);
+                    count++;
+                }
+            }
+        }
+
+        request.setEquipmentSet(equipmentSet);
+        request.setStatus(RentalRequestStatus.EQUIPMENT_SET_READY);
+        request.setState(new EquipmentSetReadyState());
+        requestRepository.save(request);
+        return OperationResult.success("Комплект успішно сформовано.");
+    }
+
+    public OperationResult completeReturn(RentalRequest request) {
+        if (request == null) return OperationResult.failure("Заявку не знайдено.");
+        if (!request.getState().canCompleteReturn()) return OperationResult.failure("Повернення неможливе в поточному стані заявки.");
+        if (request.getEquipmentSet() == null || !request.getEquipmentSet().isAllItemsInspected()) {
+            return OperationResult.failure("Не всі одиниці комплекту перевірені.");
+        }
+        for (EquipmentItem item : request.getEquipmentSet().getItems()) {
+            if (item.getStatus() != EquipmentItemStatus.DAMAGED) item.setStatus(EquipmentItemStatus.AVAILABLE);
+        }
+        request.getEquipmentSet().setInspectionCompleted(true);
+        request.getState().completeReturn(request);
+        requestRepository.save(request);
+        return OperationResult.success("Повернення підтверджено. Заявка завершена.");
+    }
+}

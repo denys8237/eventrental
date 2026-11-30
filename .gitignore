@@ -1,0 +1,9 @@
+out/
+target/
+build/
+*.class
+*.jar
+.gradle/
+.idea/
+.vscode/
+*.log

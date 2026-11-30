@@ -1,0 +1,36 @@
+@startuml
+left to right direction
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+
+title UML Use Case — прокат обладнання для заходів
+
+actor "Організатор" as Organizer
+actor "Менеджер прокату" as Manager
+actor "Монтажник" as Installer
+
+rectangle "Система EventRental" {
+  usecase "Створити заявку на оренду" as UC1
+  usecase "Додати позиції заявки" as UC2
+  usecase "Перевірити доступність обладнання" as UC3
+  usecase "Сформувати комплект обладнання" as UC4
+  usecase "Виконати монтаж обладнання" as UC5
+  usecase "Виконати демонтаж обладнання" as UC6
+  usecase "Зафіксувати пошкодження" as UC7
+  usecase "Підтвердити повернення комплекту" as UC8
+}
+
+Organizer --> UC1
+Organizer --> UC2
+Manager --> UC3
+Manager --> UC4
+Manager --> UC7
+Manager --> UC8
+Installer --> UC5
+Installer --> UC6
+
+UC1 ..> UC2 : включає
+UC4 ..> UC3 : включає
+UC6 ..> UC8 : передає повернення
+UC8 ..> UC7 : перевіряє пошкодження
+@enduml
