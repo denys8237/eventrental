@@ -29,7 +29,7 @@
 
 **Мета**: Задати розширювані контракти та основи SOLID до реалізації предметної логіки.
 
-- [x] T007 Створити абстрактний клас `Actor` у `src/com/eventrental/model/Actor.java` з англійськими полями `id` та `name` і методом отримання назви ролі.
+- [x] T007 Створити абстрактний клас `RentalParticipant` у `src/com/eventrental/model/RentalParticipant.java` з англійськими полями `id` та `name` і методом отримання назви ролі.
 - [x] T008 Створити інтерфейс `RentalRequestRepository` у `src/com/eventrental/repository/RentalRequestRepository.java` для пошуку, збереження та отримання заявок.
 - [x] T009 Створити інтерфейс `EquipmentRepository` у `src/com/eventrental/repository/EquipmentRepository.java` для пошуку типів і конкретних одиниць обладнання.
 - [x] T010 Створити інтерфейс `RentalRequestState` у `src/com/eventrental/state/RentalRequestState.java` для перевірки допустимості створення комплекту, монтажу, демонтажу та повернення.
@@ -55,7 +55,7 @@
 - [x] T021 [US1] Створити сутність `EquipmentSet` у `src/com/eventrental/model/EquipmentSet.java`, що містить заявку та конкретний список одиниць.
 - [x] T022 [US1] Створити сутність `RentalRequest` у `src/com/eventrental/model/RentalRequest.java` з номером `id`, датою, `Event`, списком `RequestPosition`, комплектом, статусом і об'єктом стану.
 - [x] T023 [US1] Реалізувати валідацію `RentalRequest`: дата не може бути минулою, а список позицій не може бути порожнім.
-- [x] T024 [US1] Реалізувати клас `Organizer` у `src/com/eventrental/role/Organizer.java` як підклас `Actor`, що викликає сервіс створення заявки.
+- [x] T024 [US1] Реалізувати клас `Organizer` у `src/com/eventrental/role/Organizer.java` як підклас `RentalParticipant`, що викликає сервіс створення заявки.
 - [x] T025 [US1] Реалізувати `RentalRequestService` у `src/com/eventrental/service/RentalRequestService.java` для створення заявки, додавання позицій у стані `NEW` і пошуку заявки за номером.
 - [x] T026 [US1] Реалізувати у CLI команди `CREATE_REQUEST` та `ADD_REQUEST_POSITION` згідно з `specs/001-event-rental-system/contracts/cli-commands.md`.
 - [x] T027 [US1] Додати перевірку невідомого типу обладнання та кількості, меншу за один, без зміни стану заявки.
@@ -73,7 +73,7 @@
 - [x] T030 [US1] Заборонити резервування пошкодженої одиниці та одиниці, яка вже зарезервована іншою заявкою на ту саму дату.
 - [x] T031 [US1] Реалізувати `EquipmentSetService` у `src/com/eventrental/service/EquipmentSetService.java` для призначення конкретних одиниць і створення `EquipmentSet`.
 - [x] T032 [US1] Реалізувати у формуванні комплекту строгий стан `NEW` і вимогу повної доступності усіх позицій.
-- [x] T033 [US1] Реалізувати клас `RentalManager` у `src/com/eventrental/role/RentalManager.java` як підклас `Actor` для перевірки доступності й формування комплекту.
+- [x] T033 [US1] Реалізувати клас `RentalManager` у `src/com/eventrental/role/RentalManager.java` як підклас `RentalParticipant` для перевірки доступності й формування комплекту.
 - [x] T034 [US1] Реалізувати у CLI команди `CHECK_AVAILABILITY` та `FORM_EQUIPMENT_SET` з українськими повідомленнями.
 - [x] T035 [US1] Зберігати конкретні одиниці комплекту та переходити заявки зі `NEW` у `EQUIPMENT_SET_READY` лише після успішного комплектування.
 
@@ -88,7 +88,7 @@
 - [x] T036 [P] [US2] Створити класи станів `NewState`, `EquipmentSetReadyState`, `InstallationState`, `AwaitingInspectionState` та `CompletedState` у `src/com/eventrental/state/`.
 - [x] T037 [P] [US2] Реалізувати допустимі переходи `NEW → EQUIPMENT_SET_READY`, `EQUIPMENT_SET_READY → INSTALLATION_IN_PROGRESS`, `INSTALLATION_IN_PROGRESS → AWAITING_INSPECTION` та `AWAITING_INSPECTION → COMPLETED`.
 - [x] T038 [US2] Заборонити повторні або недозволені переходи через поточний об'єкт стану заявки без зміни поточного стану.
-- [x] T039 [US2] Реалізувати клас `Installer` у `src/com/eventrental/role/Installer.java` як підклас `Actor`.
+- [x] T039 [US2] Реалізувати клас `Installer` у `src/com/eventrental/role/Installer.java` як підклас `RentalParticipant`.
 - [x] T040 [US2] Реалізувати `InstallationService` у `src/com/eventrental/service/InstallationService.java` з методами `startInstallation`, `completeInstallation` та `startDismantling`.
 - [x] T041 [US2] Реалізувати у CLI команди `START_INSTALLATION`, `COMPLETE_INSTALLATION` та `START_DISMANTLING`.
 - [x] T042 [P] [US3] Створити сутність `DamageReport` у `src/com/eventrental/model/DamageReport.java` з полями `id`, заявка, одиниця, не порожній `description` та час повідомлення.
@@ -200,3 +200,7 @@ T052–T055: Паралельно оновлювати UML після завер
 ## Phase 10: Convergence
 
 - [x] T075 Уніфікувати ієрархію акторів у `src/com/eventrental/model/Actor.java`, `src/com/eventrental/model/RentalParticipant.java` та ролях `Organizer`, `RentalManager`, `Installer`: план має узгоджено називати спільного предка `RentalParticipant` замість `Actor` (T007, T024, T033, T039, plan: role hierarchy) (partial)
+
+## Phase 11: Convergence
+
+- [x] T076 Усунути дублювання базової ієрархії акторів у `src/com/eventrental/model/Actor.java` та `RentalParticipant.java`, залишивши узгоджений спільний предок `RentalParticipant` для ролей `Organizer`, `RentalManager` і `Installer` (plan: role hierarchy; T075) (partial)

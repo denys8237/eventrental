@@ -21,9 +21,9 @@ public class ConsoleApplication {
         EquipmentSetService setService = new EquipmentSetService(repository, repository, availabilityService);
         InstallationService installationService = new InstallationService();
 
-        Organizer organizer = new Organizer("ORG-1", "Організатор", requestService);
+        Organizer organizer = new Organizer("ORG-1", "Організатор", requestService, availabilityService);
         RentalManager manager = new RentalManager("MAN-1", "Менеджер", availabilityService, setService, damageService);
-        Installer installer = new Installer("INS-1", "Монтажник", installationService);
+        Installer installer = new Installer("INS-1", "Монтажник", installationService, availabilityService);
 
         System.out.println("Ласкаво просимо до системи EventRental!");
         boolean running = true;

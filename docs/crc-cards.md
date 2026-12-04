@@ -22,7 +22,7 @@
 
 | Responsabilites | Collaborators |
 |---|---|
-| Створювати заявку і додавати позиції від імені Організатора | `Actor`, `RentalRequestService`, `Event` |
+| Створювати заявку і додавати позиції від імені Організатора | `RentalParticipant`, `RentalRequestService`, `Event` |
 
 ## RentalManager
 
@@ -34,7 +34,7 @@
 
 | Responsabilites | Collaborators |
 |---|---|
-| Починати монтаж, завершувати монтаж і демонтаж | `Actor`, `InstallationService`, `RentalRequest` |
+| Починати монтаж, завершувати монтаж і демонтаж | `RentalParticipant`, `InstallationService`, `RentalRequest` |
 
 ## RentalRequestRepository / EquipmentRepository
 
