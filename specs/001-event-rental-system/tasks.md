@@ -211,3 +211,7 @@ T052–T055: Паралельно оновлювати UML після завер
 - [x] T078 Заборонити створення заявки без хоча б однієї валідної позиції та дублювання поза узгодженою кількістю типов; у `EquipmentSetService.formSet` перевірити фактичне призначення запитуваної кількості кожної позиції per FR-001/FR-004/FR-005/T023 (partial)
 - [x] T079 Упорядкувати `docs/class-diagram.md` і послідовність UML із реальними сигнатурами Java-класів `EquipmentItem`, `RentalRequest` та `RequestPosition`, усунувши неіснуючі перевантаження per FR-017/T056 (partial)
 - [x] T080 Розділити агрегатні перевірки в `tests/unit/EventRentalUnitTest.java` на окремі тестові класи для моделей, доступності, комплектування, станів і пошкоджень за T061–T067 (partial)
+
+## Phase 13: Convergence
+
+- [ ] T081 Уніфікувати сигнатури та залежності ролей у `docs/class-diagram.md` із реальними конструкторами Java-класів: `Organizer(String, String, RentalRequestService, AvailabilityService)` і `Installer(String, String, InstallationService, AvailabilityService)` per FR-017/SC-007/T056/T079 (partial)
