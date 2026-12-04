@@ -32,6 +32,7 @@ public class EquipmentSetService {
         }
 
         EquipmentSet equipmentSet = new EquipmentSet(request);
+        java.util.Map<String, Integer> assignedCounts = new java.util.LinkedHashMap<>();
         for (RequestPosition position : request.getPositions()) {
             int count = 0;
             for (EquipmentItem item : position.getEquipment().getItems()) {
@@ -48,6 +49,16 @@ public class EquipmentSetService {
                     equipmentSet.addItem(item);
                     count++;
                 }
+            }
+            assignedCounts.put(position.getEquipment().getId(), count);
+        }
+        for (RequestPosition position : request.getPositions()) {
+            int assigned = assignedCounts.getOrDefault(position.getEquipment().getId(), 0);
+            if (assigned < position.getRequestedQuantity()) {
+                for (EquipmentItem item : equipmentSet.getItems()) {
+                    if (item.getStatus() == EquipmentItemStatus.RESERVED) item.setStatus(EquipmentItemStatus.AVAILABLE);
+                }
+                return OperationResult.failure("Не вдалося призначити повну кількість: " + position.getEquipment().getName());
             }
         }
 

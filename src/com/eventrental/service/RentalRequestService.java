@@ -31,6 +31,9 @@ public class RentalRequestService {
         if (request.getStatus() != RentalRequestStatus.NEW) return OperationResult.failure("Позиції можна змінювати лише для нової заявки.");
         Optional<Equipment> equipment = equipmentRepository.findEquipmentById(equipmentId);
         if (equipment.isEmpty()) return OperationResult.failure("Тип обладнання не знайдено.");
+        boolean duplicatePosition = request.getPositions().stream()
+                .anyMatch(position -> position.getEquipment().getId().equals(equipmentId));
+        if (duplicatePosition) return OperationResult.failure("Цей тип обладнання вже додано до заявки.");
         try { request.addPosition(new RequestPosition(equipment.get(), quantity)); return OperationResult.success("Позицію додано."); }
         catch (RuntimeException e) { return OperationResult.failure(e.getMessage()); }
     }

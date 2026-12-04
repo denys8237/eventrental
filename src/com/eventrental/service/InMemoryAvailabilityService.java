@@ -23,7 +23,7 @@ public class InMemoryAvailabilityService implements AvailabilityService
             int available = 0;
             for (EquipmentItem item : position.getEquipment().getItems())
             {
-                if (item.getStatus() == EquipmentItemStatus.DAMAGED) continue;
+                if (item.getStatus() != EquipmentItemStatus.AVAILABLE) continue;
                 boolean reserved = false;
                 for (RentalRequest other : requestRepository.findAll())
                 {

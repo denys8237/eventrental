@@ -42,11 +42,11 @@ classDiagram
     class RentalManager {+RentalManager(String,String,AvailabilityService,EquipmentSetService,DamageService) +checkAvailability(RentalRequest) Map~String,Integer~ +getRoleName() String}
     class Installer {+Installer(String,String,InstallationService) +startInstallation(RentalRequest) OperationResult +getRoleName() String}
 
-    class RentalRequest {+RentalRequest(Event) +addPosition(RequestPosition) void +addPosition(RequestPosition,AvailabilityStatus) void +reserveItems(WarehouseService) void}
-    class RequestPosition {+RequestPosition(Equipment,int) +RequestPosition(Equipment,int,AvailabilityStatus)}
+    class RentalRequest {+RentalRequest(Event) +addPosition(RequestPosition) void +reserveItems(WarehouseService) void}
+    class RequestPosition {+RequestPosition(Equipment,int)}
     class Equipment {+Equipment(String,String,String) +addItem(EquipmentItem) void}
-    class EquipmentItem {+EquipmentItem(String,EquipmentItemStatus) +setStatus(EquipmentItemStatus) void}
+    class EquipmentItem {+EquipmentItem(String) +setStatus(EquipmentItemStatus) void}
     class EquipmentSet {+EquipmentSet(RentalRequest) +addItem(EquipmentItem) void +isAllItemsInspected() boolean}
     class Event {+Event(String,String,LocalDate)}
-    class DamageReport {+DamageReport(UUID,RentalRequest,EquipmentItem,String)}
+    class DamageReport {+DamageReport(RentalRequest,EquipmentItem,String)}
 ```

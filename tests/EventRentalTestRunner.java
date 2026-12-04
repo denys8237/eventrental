@@ -4,7 +4,12 @@ package com.eventrental.tests;
 public class EventRentalTestRunner {
     public static void main(String[] args) {
         try {
-            EventRentalUnitTest.run();
+            RentalRequestTest.run();
+            RequestPositionTest.run();
+            AvailabilityServiceTest.run();
+            EquipmentSetServiceTest.run();
+            RentalRequestStateTest.run();
+            DamageServiceTest.run();
             EventRentalIntegrationTest.run();
             CliContractTest.run();
             System.out.println("Усі тестові сценарії пройдені успішно.");

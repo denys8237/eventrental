@@ -8,7 +8,7 @@ sequenceDiagram
     participant RS as RentalRequestService
     participant R as RentalRequest
     participant RM as RentalManager
-    participant AS as IEquipmentAvailability
+    participant AS as AvailabilityService
     participant ES as EquipmentSetService
 
     O->>RS: createRequest(Event)

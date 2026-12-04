@@ -204,3 +204,10 @@ T052–T055: Паралельно оновлювати UML після завер
 ## Phase 11: Convergence
 
 - [x] T076 Усунути дублювання базової ієрархії акторів у `src/com/eventrental/model/Actor.java` та `RentalParticipant.java`, залишивши узгоджений спільний предок `RentalParticipant` для ролей `Organizer`, `RentalManager` і `Installer` (plan: role hierarchy; T075) (partial)
+
+## Phase 12: Convergence
+
+- [x] T077 Виправити перевірку доступності в `src/com/eventrental/service/InMemoryAvailabilityService.java`: враховувати доступною лише одиницю зі станом `AVAILABLE` і виключити `RESERVED`, `IN_USE` та `DAMAGED` per FR-002/US1/AC2 (partial)
+- [x] T078 Заборонити створення заявки без хоча б однієї валідної позиції та дублювання поза узгодженою кількістю типов; у `EquipmentSetService.formSet` перевірити фактичне призначення запитуваної кількості кожної позиції per FR-001/FR-004/FR-005/T023 (partial)
+- [x] T079 Упорядкувати `docs/class-diagram.md` і послідовність UML із реальними сигнатурами Java-класів `EquipmentItem`, `RentalRequest` та `RequestPosition`, усунувши неіснуючі перевантаження per FR-017/T056 (partial)
+- [x] T080 Розділити агрегатні перевірки в `tests/unit/EventRentalUnitTest.java` на окремі тестові класи для моделей, доступності, комплектування, станів і пошкоджень за T061–T067 (partial)
