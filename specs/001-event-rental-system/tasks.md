@@ -196,3 +196,7 @@ T052–T055: Паралельно оновлювати UML після завер
 - [Story] обов'язково присутній для завдань сценаріїв US1, US2 і US3.
 - Кожне завдання містить конкретний файл або перевірюваний результат.
 - Порядок виконання слід тримати в порядку номерів T001–T074.
+
+## Phase 10: Convergence
+
+- [x] T075 Уніфікувати ієрархію акторів у `src/com/eventrental/model/Actor.java`, `src/com/eventrental/model/RentalParticipant.java` та ролях `Organizer`, `RentalManager`, `Installer`: план має узгоджено називати спільного предка `RentalParticipant` замість `Actor` (T007, T024, T033, T039, plan: role hierarchy) (partial)
