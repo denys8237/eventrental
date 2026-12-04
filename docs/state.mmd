@@ -1,21 +1,24 @@
+---
+title: Життєвий цикл заявки на прокат обладнання
+---
+
 stateDiagram-v2
-    title: Життєвий цикл заявка на прокат обладнання
 
     [*] --> NEW: Організатор створює заявку
 
     NEW --> EQUIPMENT_SET_READY: Менеджер повністю сформував комплект
-    NEW --> NEW: недостатня доступність або недопустима дата
+    NEW --> REJECTED: недостатня доступність або недопустима дата
+    REJECTED --> [*]
 
     EQUIPMENT_SET_READY --> INSTALLATION_IN_PROGRESS: Монтажник починає монтаж
 
-    INSTALLATION_IN_PROGRESS --> AWAITING_INSPECTION: Монтаж завершено і демонтаж виконано
+    INSTALLATION_IN_PROGRESS --> INSTALLED: Монтаж завершено
+    INSTALLED --> AWAITING_INSPECTION: Демонтаж виконано
 
     AWAITING_INSPECTION --> COMPLETED: усі одиниці перевірені
     AWAITING_INSPECTION --> AWAITING_INSPECTION: фіксація пошкодження однієї одиниці
 
     COMPLETED --> [*]: повернення підтверджено
-
-    COMPLETED --> COMPLETED: повторна операція заборонена
 
     state "Конкретна одиниця обладнання" as Item {
         [*] --> AVAILABLE

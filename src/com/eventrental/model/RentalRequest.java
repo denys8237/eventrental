@@ -44,4 +44,12 @@ public class RentalRequest {
     public void setStatus(RentalRequestStatus status) { this.status = status; }
     public void setState(RentalRequestState state) { this.state = state; }
     public void addDamageReport(DamageReport damageReport) { damageReports.add(damageReport); }
+
+    public void reserveItems(com.eventrental.service.WarehouseService warehouseService) {
+        if (warehouseService == null) throw new IllegalArgumentException("Сервіс складу обов'язковий.");
+        if (equipmentSet == null) throw new IllegalStateException("Комплект заявки ще не сформований.");
+        for (EquipmentItem item : equipmentSet.getItems()) {
+            warehouseService.reserve(item);
+        }
+    }
 }

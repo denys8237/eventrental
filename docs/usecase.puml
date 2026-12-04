@@ -8,6 +8,7 @@ title UML Use Case — прокат обладнання для заходів
 actor "Організатор" as Organizer
 actor "Менеджер прокату" as Manager
 actor "Монтажник" as Installer
+actor "Сервіс складського обліку" as Warehouse
 
 rectangle "Система EventRental" {
   usecase "Створити заявку на оренду" as UC1
@@ -29,8 +30,10 @@ Manager --> UC8
 Installer --> UC5
 Installer --> UC6
 
-UC1 ..> UC2 : включає
-UC4 ..> UC3 : включає
-UC6 ..> UC8 : передає повернення
-UC8 ..> UC7 : перевіряє пошкодження
+UC1 ..> UC2 : <<include>>
+UC4 ..> UC3 : <<include>>
+UC6 ..> UC8 : <<extend>>
+UC8 ..> UC7 : <<include>>
+Warehouse --> UC3
+Warehouse --> UC4
 @enduml

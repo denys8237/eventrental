@@ -6,105 +6,182 @@ classDiagram
         -String id
         -String name
         +RentalParticipant(String id, String name)
-        +final getId() String
+        +getId() String «final»
         +getName() String
         +getRoleName()* String
-        +getParticipantDescription(boolean) String
     }
 
-    class IDostupnistObladnannia {
+    class IEquipmentAvailability {
         <<interface>>
         +checkAvailability(RentalRequest) Map~String,Integer~
     }
 
+    class AvailabilityService {
+        <<interface>>
+        +checkAvailability(RentalRequest) Map~String,Integer~
+    }
+
+    class WarehouseService {
+        <<interface>>
+        +getAvailableQuantity(String) int
+        +reserve(EquipmentItem) boolean
+        +release(EquipmentItem) void
+    }
+
     class Organizer {
+        -RentalRequestService rentalRequestService
         +Organizer(String, String, RentalRequestService)
         +createRequest(Event) OperationResult
         +addPosition(RentalRequest, String, int) OperationResult
+        +checkAvailability(RentalRequest) Map~String,Integer~
+        +getRoleName() String
     }
 
     class RentalManager {
+        -AvailabilityService availabilityService
+        -EquipmentSetService equipmentSetService
+        -DamageService damageService
+        +RentalManager(String, String, AvailabilityService, EquipmentSetService, DamageService)
         +checkAvailability(RentalRequest) Map~String,Integer~
         +formEquipmentSet(RentalRequest) OperationResult
         +reportDamage(RentalRequest, String, String) OperationResult
         +completeReturn(RentalRequest) OperationResult
+        +getRoleName() String
     }
 
     class Installer {
+        -InstallationService installationService
+        +Installer(String, String, InstallationService)
         +startInstallation(RentalRequest) OperationResult
         +completeInstallation(RentalRequest) OperationResult
         +startDismantling(RentalRequest) OperationResult
+        +checkAvailability(RentalRequest) Map~String,Integer~
+        +getRoleName() String
     }
 
-    RentalParticipant <|-- Organizer : спадкування
-    RentalParticipant <|-- RentalManager : спадкування
-    RentalParticipant <|-- Installer : спадкування
-    IDostupnistObladnannia <|.. InMemoryAvailabilityService : реалізація
+    RentalParticipant <|-- Organizer
+    RentalParticipant <|-- RentalManager
+    RentalParticipant <|-- Installer
+    IEquipmentAvailability <|.. Organizer
+    IEquipmentAvailability <|.. RentalManager
+    IEquipmentAvailability <|.. Installer
+    IEquipmentAvailability <|-- AvailabilityService
+    AvailabilityService <|.. InMemoryAvailabilityService
 
-    class RentalRequest {
-        -UUID id
-        -Event event
-        -RentalRequestStatus status
-        -RentalRequestState state
-        +addPosition(RequestItem)
-        +setStatus(RentalRequestStatus)
+    class RentalRequestStatus {
+        <<enumeration>>
+        NEW
+        EQUIPMENT_SET_READY
+        INSTALLATION_IN_PROGRESS
+        AWAITING_INSPECTION
+        COMPLETED
     }
 
-    class RequestItem {
-        -Equipment equipment
-        -int requestedQuantity
-        -AvailabilityStatus availabilityStatus
-        +RequestItem(Equipment, int)
-        +RequestItem(Equipment, int, AvailabilityStatus)
-        +setEquipment(Equipment)
-        +setRequestedQuantity(int)
-        +setAvailabilityStatus(AvailabilityStatus)
+    class AvailabilityStatus {
+        <<enumeration>>
+        AVAILABLE
+        PARTIALLY_AVAILABLE
+        UNAVAILABLE
     }
 
-    class Equipment {
-        -String id
-        -String name
-        -String category
-        +addItem(EquipmentItem)
+    class EquipmentItemStatus {
+        <<enumeration>>
+        AVAILABLE
+        RESERVED
+        IN_USE
+        DAMAGED
     }
 
-    class EquipmentItem {
-        -String itemId
-        -EquipmentItemStatus status
-        +setStatus(EquipmentItemStatus)
-    }
-
-    class EquipmentSet {
-        -UUID id
-        -boolean inspectionCompleted
-        +addItem(EquipmentItem)
-        +isAllItemsInspected() boolean
-    }
-
-    class DamageReport {
-        -UUID id
-        -String description
-        -LocalDateTime reportedAt
+    class OperationResult {
+        -boolean success
+        -String message
+        +isSuccess() boolean
+        +getMessage() String
     }
 
     class Event {
         -String name
         -String location
         -LocalDate eventDate
+        +Event(String, String, LocalDate)
     }
 
-    RentalRequest "1" *-- "*" RequestItem : композиція
+    class RentalRequest {
+        -UUID id
+        -Event event
+        -EquipmentSet equipmentSet
+        -RentalRequestStatus status
+        -RentalRequestState state
+        +RentalRequest(Event)
+        +addPosition(RequestPosition) void
+        +addPosition(RequestPosition, AvailabilityStatus) void
+        +reserveItems(WarehouseService) void
+        +setStatus(RentalRequestStatus) void
+    }
+
+    class RequestPosition {
+        -Equipment equipment
+        -int requestedQuantity
+        -AvailabilityStatus availabilityStatus
+        +RequestPosition(Equipment, int)
+        +RequestPosition(Equipment, int, AvailabilityStatus)
+    }
+
+    class Equipment {
+        -String id
+        -String name
+        -String category
+        +Equipment(String, String, String)
+        +addItem(EquipmentItem) void
+    }
+
+    class EquipmentItem {
+        -String itemId
+        -EquipmentItemStatus status
+        +EquipmentItem(String, EquipmentItemStatus)
+        +setStatus(EquipmentItemStatus) void
+    }
+
+    class EquipmentSet {
+        -UUID id
+        -RentalRequest request
+        -boolean inspectionCompleted
+        +EquipmentSet(RentalRequest)
+        +addItem(EquipmentItem) void
+        +isAllItemsInspected() boolean
+    }
+
+    class DamageReport {
+        -UUID id
+        -RentalRequest request
+        -EquipmentItem item
+        -String description
+        -LocalDateTime reportedAt
+        +DamageReport(UUID, RentalRequest, EquipmentItem, String)
+    }
+
+    RentalRequest "1" --> "1" Event
+    RentalRequest --> RentalRequestStatus
+    RentalRequest --> RentalRequestState
+    RentalRequest "1" *-- "*" RequestPosition
     RentalRequest "1" o-- "0..1" EquipmentSet
     RentalRequest "1" o-- "*" DamageReport
-    RequestItem --> Equipment : залежність
+    RequestPosition --> Equipment
+    RequestPosition --> AvailabilityStatus
     Equipment "1" *-- "*" EquipmentItem
+    EquipmentItem --> EquipmentItemStatus
     EquipmentSet "1" *-- "*" EquipmentItem
-    EquipmentItem --> DamageReport
+    EquipmentSet --> RentalRequest
+    DamageReport --> RentalRequest
+    DamageReport --> EquipmentItem
+    RentalRequest ..> WarehouseService : reserveItems(WarehouseService)
+    WarehouseService ..> EquipmentItem
 
     class RentalRequestRepository {
         <<interface>>
         +save(RentalRequest) RentalRequest
         +findById(UUID) Optional~RentalRequest~
+        +findAll() List~RentalRequest~
     }
 
     class EquipmentRepository {
@@ -113,9 +190,11 @@ classDiagram
         +findItemById(String) Optional~EquipmentItem~
     }
 
-    class InMemoryRentalRepository
-    RentalRequestRepository <|.. InMemoryRentalRepository : реалізація
-    EquipmentRepository <|.. InMemoryRentalRepository : реалізація
+    class InMemoryRentalRepository {
+        +InMemoryRentalRepository()
+    }
+    RentalRequestRepository <|.. InMemoryRentalRepository
+    EquipmentRepository <|.. InMemoryRentalRepository
 
     class RentalRequestState {
         <<interface>>
@@ -125,22 +204,70 @@ classDiagram
         +canCompleteReturn() boolean
     }
 
+    class NewState {
+        +canFormEquipmentSet() boolean
+    }
+    class EquipmentSetReadyState {
+        +canStartInstallation() boolean
+    }
+    class InstallationState {
+        +canStartDismantling() boolean
+    }
+    class AwaitingInspectionState {
+        +canCompleteReturn() boolean
+    }
+    class CompletedState {
+        +canCompleteReturn() boolean
+    }
+
     RentalRequestState <|.. NewState
     RentalRequestState <|.. EquipmentSetReadyState
     RentalRequestState <|.. InstallationState
     RentalRequestState <|.. AwaitingInspectionState
     RentalRequestState <|.. CompletedState
-    RentalRequest --> RentalRequestState
 
-    class RentalRequestService
-    class EquipmentSetService
-    class InstallationService
-    class DamageService
+    class RentalRequestService {
+        +RentalRequestService(RentalRequestRepository, EquipmentRepository)
+        +createRequest(Event) OperationResult
+        +addPosition(RentalRequest, String, int) OperationResult
+        +findById(UUID) Optional~RentalRequest~
+    }
+    class InMemoryAvailabilityService {
+        +InMemoryAvailabilityService(RentalRequestRepository)
+        +checkAvailability(RentalRequest) Map~String,Integer~
+    }
+    class EquipmentSetService {
+        +EquipmentSetService(EquipmentRepository, RentalRequestRepository, AvailabilityService)
+        +formEquipmentSet(RentalRequest) OperationResult
+        +completeReturn(RentalRequest) OperationResult
+    }
+    class InstallationService {
+        +InstallationService()
+        +startInstallation(RentalRequest) OperationResult
+        +completeInstallation(RentalRequest) OperationResult
+        +startDismantling(RentalRequest) OperationResult
+    }
+    class DamageService {
+        +DamageService(EquipmentRepository)
+        +reportDamage(RentalRequest, String, String) OperationResult
+    }
 
-    Organizer --> RentalRequestService : залежність
-    RentalManager --> EquipmentSetService : залежність
-    RentalManager --> DamageService : залежність
-    Installer --> InstallationService : залежність
-    RentalRequestService --> RentalRequestRepository : залежність
-    EquipmentSetService --> AvailabilityService : залежність
-    DamageService --> EquipmentRepository : залежність
+    InMemoryAvailabilityService ..> RentalRequestRepository
+    Organizer ..> RentalRequestService
+    Organizer ..> OperationResult
+    RentalManager --> AvailabilityService
+    RentalManager ..> EquipmentSetService
+    RentalManager ..> DamageService
+    RentalManager ..> OperationResult
+    Installer ..> InstallationService
+    Installer ..> OperationResult
+    RentalRequestService ..> RentalRequestRepository
+    RentalRequestService ..> EquipmentRepository
+    RentalRequestService ..> OperationResult
+    EquipmentSetService ..> EquipmentRepository
+    EquipmentSetService ..> RentalRequestRepository
+    EquipmentSetService ..> AvailabilityService
+    EquipmentSetService ..> OperationResult
+    InstallationService ..> OperationResult
+    DamageService ..> EquipmentRepository
+    DamageService ..> OperationResult

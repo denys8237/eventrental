@@ -3,40 +3,52 @@ sequenceDiagram
     title UML послідовність — повний цикл прокату обладнання
 
     actor O as Організатор
+    participant OS as Organizer
     participant RS as RentalRequestService
     participant RR as RentalRequest
-    participant RM as Менеджер прокату
-    participant AS as IDostupnistObladnannia
+    actor Manager as Менеджер прокату
+    participant RM as RentalManager
+    participant AS as AvailabilityService
     participant ES as EquipmentSetService
-    participant I as Монтажник
+    actor InstallerActor as Монтажник
+    participant I as Installer
     participant IS as InstallationService
     participant DS as DamageService
 
-    O->>RS: createRequest(Event)
+    O->>OS: createRequest(Event)
+    OS->>RS: createRequest(Event)
     RS->>RR: new RentalRequest(Event)
     RR-->>RS: статус NEW
-    RS-->>O: RentalRequest та номер заявки
+    RS-->>OS: OperationResult
 
-    O->>RS: addPosition(request, equipmentId, quantity)
-    RS->>RR: додати RequestItem до RentalRequest
+    O->>OS: addPosition(request, equipmentId, quantity)
+    OS->>RS: addPosition(request, equipmentId, quantity)
+    RS->>RR: addPosition(RequestPosition)
 
+    Manager->>RM: checkAvailability(request)
     RM->>AS: checkAvailability(request)
     AS-->>RM: доступна кількість для кожної позиції
-    RM->>ES: formSet(request)
+    Manager->>RM: formEquipmentSet(request)
+    RM->>ES: formEquipmentSet(request)
     ES->>RR: призначити конкретні EquipmentItem
     ES->>RR: NEW -> EQUIPMENT_SET_READY
     ES-->>RM: комплект сформовано
 
+    InstallerActor->>I: startInstallation(request)
     I->>IS: startInstallation(request)
     IS->>RR: EQUIPMENT_SET_READY -> INSTALLATION_IN_PROGRESS
+    InstallerActor->>I: completeInstallation(request)
     I->>IS: completeInstallation(request)
+    InstallerActor->>I: startDismantling(request)
     I->>IS: startDismantling(request)
     IS->>RR: INSTALLATION_IN_PROGRESS -> AWAITING_INSPECTION
 
+    Manager->>RM: reportDamage(request, itemId, description)
     RM->>DS: reportDamage(request, itemId, description)
     DS->>RR: зафіксувати DamageReport
     DS-->>RM: одиниця має стан DAMAGED
 
+    Manager->>RM: completeReturn(request)
     RM->>ES: completeReturn(request)
     ES->>RR: перевірити всі одиниці комплекту
     ES->>RR: AWAITING_INSPECTION -> COMPLETED

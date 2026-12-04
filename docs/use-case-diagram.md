@@ -5,6 +5,7 @@ flowchart LR
     Organizer((Organizer))
     RentalManager((RentalManager))
     Installer((Installer))
+    Warehouse((Сервіс складського обліку))
 
     UC1[Створити заявку]
     UC2[Додати позиції заявки]
@@ -24,6 +25,8 @@ flowchart LR
     RentalManager --> UC7
     RentalManager --> UC8
 
-    UC4 -. включає .-> UC3
-    UC8 -. включає .-> UC7
+    UC4 -. <<include>> .-> UC3
+    UC8 -. <<include>> .-> UC7
+    Warehouse --> UC3
+    Warehouse --> UC4
 ```

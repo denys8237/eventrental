@@ -4,7 +4,7 @@ import com.eventrental.model.*;
 import com.eventrental.service.*;
 
 /** Роль Менеджера прокату. */
-public class RentalManager extends RentalParticipant {
+public class RentalManager extends RentalParticipant implements IEquipmentAvailability {
     private final AvailabilityService availabilityService;
     private final EquipmentSetService equipmentSetService;
     private final DamageService damageService;
