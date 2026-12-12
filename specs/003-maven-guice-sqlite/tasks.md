@@ -18,11 +18,11 @@
 
 **Purpose**: Перетворити поточну Java-збірку на одномодульний Maven-проєкт без зміни предметних сценаріїв.
 
-- [ ] T001 Створити Maven-конфігурацію `pom.xml` з артефактом `eventrental`, компілятором Java 21 (`release=21`), Guice 7.0.0, sqlite-jdbc 3.55.0.0 та Maven Exec плагіном.
-- [ ] T002 Перенести production-класи з `src/com/eventrental/` до стандартного Maven-каталогу `src/main/java/com/eventrental/`, зберігши пакети й наявні класи.
-- [ ] T003 Перенести тести з `tests/` до стандартного Maven-каталогу `src/test/java/com/eventrental/tests/`, зберігши підкаталоги `unit/`, `integration/` і `contract/`.
-- [ ] T004 Налаштувати в `pom.xml` test- та exec-класифікатори для запуску `com.eventrental.Main` і `com.eventrental.tests.EventRentalTestRunner` через Maven.
-- [ ] T005 Перевірити точку входу в `src/main/java/com/eventrental/Main.java`, зберігши консольний запуск без аргументів після перенесення каталогу вихідного коду.
+- [X] T001 Створити Maven-конфігурацію `pom.xml` з артефактом `eventrental`, компілятором Java 21 (`release=21`), Guice 7.0.0, sqlite-jdbc 3.55.0.0 та Maven Exec плагіном.
+- [X] T002 Перенести production-класи з `src/com/eventrental/` до стандартного Maven-каталогу `src/main/java/com/eventrental/`, зберігши пакети й наявні класи.
+- [X] T003 Перенести тести з `tests/` до стандартного Maven-каталогу `src/test/java/com/eventrental/tests/`, зберігши підкаталоги `unit/`, `integration/` і `contract/`.
+- [X] T004 Налаштувати в `pom.xml` test- та exec-класифікатори для запуску `com.eventrental.Main` і `com.eventrental.tests.EventRentalTestRunner` через Maven.
+- [X] T005 Перевірити точку входу в `src/main/java/com/eventrental/Main.java`, зберігши консольний запуск без аргументів після перенесення каталогу вихідного коду.
 
 **Checkpoint**: Maven-проєкт компілюється зі стандартних каталогів, а команди Exec мають головний застосунок і test runner.
 
@@ -34,15 +34,15 @@
 
 **⚠️ CRITICAL**: Жодна фаза сценарію не може початися до завершення цих завдань.
 
-- [ ] T006 Створити доменно орієнтований інтерфейс сховища позицій у `src/main/java/com/eventrental/service/PositionStorageService.java` з операціями збереження, читання й підготовки поточного набору; абстракція не залежить від пакета `persistence`.
-- [ ] T007 Створити `src/main/java/com/eventrental/persistence/SQLitePositionStorageService.java` з локальним JDBC-шляхом `jdbc:sqlite:target/eventrental.db`, параметризованими SQL-запитами та усіма DDL/INSERT/DELETE/SELECT операціями.
-- [ ] T008 Створити в `src/main/java/com/eventrental/di/EventRentalModule.java` модуль `AbstractModule`, який прив'язує лише `PositionStorageService` до singleton `SQLitePositionStorageService` і надає спільний singleton `Connection` методом `@Provides`.
-- [ ] T009 Створити запис моделі рядка збережених позицій у `src/main/java/com/eventrental/service/RequestPositionRow.java` для п'яти стовпців `rental_request_id`, `equipment_code`, `equipment_name`, `requested_quantity` і `availability_status`.
-- [ ] T010 Створити інтерфейс фабрики заявок `src/main/java/com/eventrental/service/RentalRequestFactory.java` з методом `create(Event)` і реалізацію `src/main/java/com/eventrental/di/GuiceRentalRequestFactory.java` через `createChildInjector` і `getInstance(RentalRequest.class)`.
-- [ ] T011 Оновити конструкцію заявок у `src/main/java/com/eventrental/model/RentalRequest.java`, додавши конструктор `@Inject RentalRequest(Event, PositionStorageService)` і запис позиції лише після успішного збереження.
-- [ ] T012 Оновити створення заявки в `src/main/java/com/eventrental/service/RentalRequestService.java`, щоб залежати від `RentalRequestFactory` і викликати `create(Event)` замість `new RentalRequest(...)` у production-коді.
-- [ ] T013 Оновити `src/main/java/com/eventrental/Main.java`, створивши кореневий `Injector` із `com.eventrental.di.EventRentalModule`, реалізацію фабрики звичайним `new` і передавши її сервісу; отримати спільний `Connection` та закрити його після завершення застосунку, включно з помилками.
-- [ ] T014 Додати перевірку інверсії залежностей у `src/test/java/com/eventrental/tests/contract/DocumentationContractTest.java`, щоб доменні класи не імпортували Guice `Injector` або AssistedInject.
+- [X] T006 Створити доменно орієнтований інтерфейс сховища позицій у `src/main/java/com/eventrental/service/PositionStorageService.java` з операціями збереження, читання й підготовки поточного набору; абстракція не залежить від пакета `persistence`.
+- [X] T007 Створити `src/main/java/com/eventrental/persistence/SQLitePositionStorageService.java` з локальним JDBC-шляхом `jdbc:sqlite:target/eventrental.db`, параметризованими SQL-запитами та усіма DDL/INSERT/DELETE/SELECT операціями.
+- [X] T008 Створити в `src/main/java/com/eventrental/di/EventRentalModule.java` модуль `AbstractModule`, який прив'язує лише `PositionStorageService` до singleton `SQLitePositionStorageService` і надає спільний singleton `Connection` методом `@Provides`.
+- [X] T009 Створити запис моделі рядка збережених позицій у `src/main/java/com/eventrental/service/RequestPositionRow.java` для п'яти стовпців `rental_request_id`, `equipment_code`, `equipment_name`, `requested_quantity` і `availability_status`.
+- [X] T010 Створити інтерфейс фабрики заявок `src/main/java/com/eventrental/service/RentalRequestFactory.java` з методом `create(Event)` і реалізацію `src/main/java/com/eventrental/di/GuiceRentalRequestFactory.java` через `createChildInjector` і `getInstance(RentalRequest.class)`.
+- [X] T011 Оновити конструкцію заявок у `src/main/java/com/eventrental/model/RentalRequest.java`, додавши конструктор `@Inject RentalRequest(Event, PositionStorageService)` і запис позиції лише після успішного збереження.
+- [X] T012 Оновити створення заявки в `src/main/java/com/eventrental/service/RentalRequestService.java`, щоб залежати від `RentalRequestFactory` і викликати `create(Event)` замість `new RentalRequest(...)` у production-коді.
+- [X] T013 Оновити `src/main/java/com/eventrental/Main.java`, створивши кореневий `Injector` із `com.eventrental.di.EventRentalModule`, реалізацію фабрики звичайним `new` і передавши її сервісу; отримати спільний `Connection` та закрити його після завершення застосунку, включно з помилками.
+- [X] T014 Додати перевірку інверсії залежностей у `src/test/java/com/eventrental/tests/contract/DocumentationContractTest.java`, щоб доменні класи не імпортували Guice `Injector` або AssistedInject.
 
 **Checkpoint**: Є готова абстракція сховища, Guice-composition root і фабрика створення заявок із runtime-`Event`.
 
@@ -56,18 +56,18 @@
 
 ### Tests for User Story 1
 
-- [ ] T015 [P] [US1] Перевести всі наявні тести, що викликають `new RentalRequest(event)`, на `new RentalRequest(event, fakePositionStorageService)` із тестовою підміною `PositionStorageService`; у `src/test/java/com/eventrental/tests/unit/RentalRequestTest.java` перевірити, що після помилки запису позиція відсутня в пам'яті.
-- [ ] T016 [P] [US1] Додати unit-тест п'яти атрибутів у `src/test/java/com/eventrental/tests/unit/RequestPositionTest.java`: `rental_request_id` береться з UUID заявки, код і назва — з `Equipment`, кількість — з `RequestItem`, початковий `availability_status = UNAVAILABLE`.
-- [ ] T017 [P] [US1] Додати SQLite integration-перевірку в `src/test/java/com/eventrental/tests/integration/SQLitePositionStorageIntegrationTest.java` для створення таблиці з рівно п'ятьма стовпцями: `rental_request_id TEXT NOT NULL`, `equipment_code TEXT NOT NULL`, `equipment_name TEXT NOT NULL`, `requested_quantity INTEGER NOT NULL більше нуля`, `availability_status TEXT NOT NULL одне з AVAILABLE, PARTIALLY_AVAILABLE, UNAVAILABLE`.
-- [ ] T018 [P] [US1] Додати перевірку запуску й повторного запуску в `src/test/java/com/eventrental/tests/integration/SQLitePositionStorageIntegrationTest.java`: повна очистка таблиці `request_positions` на початку кожного запуску, запис лише поточного набору та складений первинний ключ (`rental_request_id`, `equipment_code`).
-- [ ] T019 [P] [US1] Додати contract-перевірку відмови запису в `src/test/java/com/eventrental/tests/contract/DemoConsoleContractTest.java`: очікувати `ВІДМОВА: Не вдалося зберегти позицію заявки: <коротка причина>`, без рядків успіху БД/HTML і невдалий код процесу.
+- [X] T015 [P] [US1] Перевести всі наявні тести, що викликають `new RentalRequest(event)`, на `new RentalRequest(event, fakePositionStorageService)` із тестовою підміною `PositionStorageService`; у `src/test/java/com/eventrental/tests/unit/RentalRequestTest.java` перевірити, що після помилки запису позиція відсутня в пам'яті.
+- [X] T016 [P] [US1] Додати unit-тест п'яти атрибутів у `src/test/java/com/eventrental/tests/unit/RequestPositionTest.java`: `rental_request_id` береться з UUID заявки, код і назва — з `Equipment`, кількість — з `RequestItem`, початковий `availability_status = UNAVAILABLE`.
+- [X] T017 [P] [US1] Додати SQLite integration-перевірку в `src/test/java/com/eventrental/tests/integration/SQLitePositionStorageIntegrationTest.java` для створення таблиці з рівно п'ятьма стовпцями: `rental_request_id TEXT NOT NULL`, `equipment_code TEXT NOT NULL`, `equipment_name TEXT NOT NULL`, `requested_quantity INTEGER NOT NULL більше нуля`, `availability_status TEXT NOT NULL одне з AVAILABLE, PARTIALLY_AVAILABLE, UNAVAILABLE`.
+- [X] T018 [P] [US1] Додати перевірку запуску й повторного запуску в `src/test/java/com/eventrental/tests/integration/SQLitePositionStorageIntegrationTest.java`: повна очистка таблиці `request_positions` на початку кожного запуску, запис лише поточного набору та складений первинний ключ (`rental_request_id`, `equipment_code`).
+- [X] T019 [P] [US1] Додати contract-перевірку відмови запису в `src/test/java/com/eventrental/tests/contract/DemoConsoleContractTest.java`: очікувати `ВІДМОВА: Не вдалося зберегти позицію заявки: <коротка причина>`, без рядків успіху БД/HTML і невдалий код процесу.
 
 ### Implementation for User Story 1
 
-- [ ] T020 [US1] Реалізувати у `src/main/java/com/eventrental/persistence/SQLitePositionStorageService.java` створення таблиці `request_positions`, очищення всієї таблиці на початку кожного запуску та параметризовані INSERT/SELECT.
-- [ ] T021 [US1] Обмежити у `src/main/java/com/eventrental/model/RentalRequest.java` метод `addPosition(RequestPosition)` станом `NEW`; спочатку викликати збереження, потім додавати позицію до in-memory списку.
-- [ ] T022 [US1] Інтегрувати підготовку сховища на початку запуску в `src/main/java/com/eventrental/demo/DemoApplication.java` і `src/main/java/com/eventrental/cli/ConsoleApplication.java`: очистити всю таблицю `request_positions` перед сценаріями, а в demo зберегти позицію `LIGHT = 2`.
-- [ ] T023 [US1] Реалізувати в `src/main/java/com/eventrental/service/RentalRequestService.java` явну українську відмову при помилці сховища та припинення подальшого demo-шляху для невдалого запису.
+- [X] T020 [US1] Реалізувати у `src/main/java/com/eventrental/persistence/SQLitePositionStorageService.java` створення таблиці `request_positions`, очищення всієї таблиці на початку кожного запуску та параметризовані INSERT/SELECT.
+- [X] T021 [US1] Обмежити у `src/main/java/com/eventrental/model/RentalRequest.java` метод `addPosition(RequestPosition)` станом `NEW`; спочатку викликати збереження, потім додавати позицію до in-memory списку.
+- [X] T022 [US1] Інтегрувати підготовку сховища на початку запуску в `src/main/java/com/eventrental/demo/DemoApplication.java` і `src/main/java/com/eventrental/cli/ConsoleApplication.java`: очистити всю таблицю `request_positions` перед сценаріями, а в demo зберегти позицію `LIGHT = 2`.
+- [X] T023 [US1] Реалізувати в `src/main/java/com/eventrental/service/RentalRequestService.java` явну українську відмову при помилці сховища та припинення подальшого demo-шляху для невдалого запису.
 
 **Checkpoint**: US1 самостійно перевіряє схему SQLite, повне очищення таблиці при кожному запуску, успішний запис і rollback позиції в пам'яті при помилці.
 
@@ -81,16 +81,16 @@
 
 ### Tests for User Story 2
 
-- [ ] T024 [P] [US2] Додати Guice unit/integration-тест в `src/test/java/com/eventrental/tests/integration/GuiceFactoryIntegrationTest.java`, який перевіряє зв'язання runtime-`Event` дочірнім Injector і отримання `RentalRequest` через `getInstance`.
-- [ ] T025 [P] [US2] Додати contract-тест в `src/test/java/com/eventrental/tests/contract/DocumentationContractTest.java`, що забороняє `FactoryModuleBuilder`, AssistedInject і залежність домену від `Injector`.
-- [ ] T026 [P] [US2] Додати перевірку прив'язок у `src/test/java/com/eventrental/tests/integration/GuiceFactoryIntegrationTest.java`: модуль у `com.eventrental.di` прив'язує лише `PositionStorageService` до singleton SQLite-реалізації та надає той самий singleton `Connection` через `@Provides`; кілька ін'єкцій отримують той самий сервіс і з'єднання.
+- [X] T024 [P] [US2] Додати Guice unit/integration-тест в `src/test/java/com/eventrental/tests/integration/GuiceFactoryIntegrationTest.java`, який перевіряє зв'язання runtime-`Event` дочірнім Injector і отримання `RentalRequest` через `getInstance`.
+- [X] T025 [P] [US2] Додати contract-тест в `src/test/java/com/eventrental/tests/contract/DocumentationContractTest.java`, що забороняє `FactoryModuleBuilder`, AssistedInject і залежність домену від `Injector`.
+- [X] T026 [P] [US2] Додати перевірку прив'язок у `src/test/java/com/eventrental/tests/integration/GuiceFactoryIntegrationTest.java`: модуль у `com.eventrental.di` прив'язує лише `PositionStorageService` до singleton SQLite-реалізації та надає той самий singleton `Connection` через `@Provides`; кілька ін'єкцій отримують той самий сервіс і з'єднання.
 
 ### Implementation for User Story 2
 
-- [ ] T027 [US2] Доповнити `src/main/java/com/eventrental/di/GuiceRentalRequestFactory.java`, щоб прив'язувати runtime-`Event` методом `bind(Event.class).toInstance(event)`, створювати `createChildInjector` і повернути `injector.getInstance(RentalRequest.class)`.
-- [ ] T028 [US2] Оновити `src/main/java/com/eventrental/service/RentalRequestService.java`, щоб отримувати заявку через інтерфейс `RentalRequestFactory` і не створювати `RentalRequest` напряму.
-- [ ] T029 [US2] Оновити ланцюжок `src/main/java/com/eventrental/demo/DemoApplication.java`, `src/main/java/com/eventrental/cli/ConsoleApplication.java` і точку складання `src/main/java/com/eventrental/Main.java`, щоб усі створення `RentalRequestService` отримували `RentalRequestFactory`, створену звичайним `new` у composition root, і жоден production-шлях не створював `RentalRequest` напряму.
-- [ ] T030 [US2] Додати анотації Guice та перевірки в `src/main/java/com/eventrental/model/RentalRequest.java`, щоб діставати `PositionStorageService` тільки через `@Inject` конструктор і не зберігати посилання на `Injector`.
+- [X] T027 [US2] Доповнити `src/main/java/com/eventrental/di/GuiceRentalRequestFactory.java`, щоб прив'язувати runtime-`Event` методом `bind(Event.class).toInstance(event)`, створювати `createChildInjector` і повернути `injector.getInstance(RentalRequest.class)`.
+- [X] T028 [US2] Оновити `src/main/java/com/eventrental/service/RentalRequestService.java`, щоб отримувати заявку через інтерфейс `RentalRequestFactory` і не створювати `RentalRequest` напряму.
+- [X] T029 [US2] Оновити ланцюжок `src/main/java/com/eventrental/demo/DemoApplication.java`, `src/main/java/com/eventrental/cli/ConsoleApplication.java` і точку складання `src/main/java/com/eventrental/Main.java`, щоб усі створення `RentalRequestService` отримували `RentalRequestFactory`, створену звичайним `new` у composition root, і жоден production-шлях не створював `RentalRequest` напряму.
+- [X] T030 [US2] Додати анотації Guice та перевірки в `src/main/java/com/eventrental/model/RentalRequest.java`, щоб діставати `PositionStorageService` тільки через `@Inject` конструктор і не зберігати посилання на `Injector`.
 
 **Checkpoint**: US2 перевіряє повний ланцюжок Guice і відсутність статичного або AssistedInject механізму для заявки.
 
@@ -104,17 +104,17 @@
 
 ### Tests for User Story 3
 
-- [ ] T031 [P] [US3] Додати integration-тест у `src/test/java/com/eventrental/tests/integration/HtmlGeneratorIntegrationTest.java`, який перевіряє читання через той самий singleton `PositionStorageService`, що використовує `RentalRequest`, значення з SQLite у всіх п'яти клітинках та порожній набір із заголовками без рядків.
-- [ ] T032 [P] [US3] Додати перевірку UTF-8 і HTML-текстового escape у `src/test/java/com/eventrental/tests/unit/HtmlGeneratorTest.java`: `&` → `&amp;`, `<` → `&lt;`, `>` → `&gt;`, `"` → `&quot;`, `'` → `&#39;` у клітинках, включно з Unicode у назві обладнання.
-- [ ] T033 [P] [US3] Додати contract-перевірку у `src/test/java/com/eventrental/tests/contract/CliContractTest.java`, що після всіх наявних повідомлень останніми рядками йдуть два точні рядки успіху БД і HTML.
-- [ ] T034 [P] [US3] Додати тест помилок у `src/test/java/com/eventrental/tests/integration/HtmlGeneratorIntegrationTest.java`: помилка читання або генерації друкує `ВІДМОВА: ...`, пропускає невиконаний рядок успіху та повертає невдалий код.
+- [X] T031 [P] [US3] Додати integration-тест у `src/test/java/com/eventrental/tests/integration/HtmlGeneratorIntegrationTest.java`, який перевіряє читання через той самий singleton `PositionStorageService`, що використовує `RentalRequest`, значення з SQLite у всіх п'яти клітинках та порожній набір із заголовками без рядків.
+- [X] T032 [P] [US3] Додати перевірку UTF-8 і HTML-текстового escape у `src/test/java/com/eventrental/tests/unit/HtmlGeneratorTest.java`: `&` → `&amp;`, `<` → `&lt;`, `>` → `&gt;`, `"` → `&quot;`, `'` → `&#39;` у клітинках, включно з Unicode у назві обладнання.
+- [X] T033 [P] [US3] Додати contract-перевірку у `src/test/java/com/eventrental/tests/contract/CliContractTest.java`, що після всіх наявних повідомлень останніми рядками йдуть два точні рядки успіху БД і HTML.
+- [X] T034 [P] [US3] Додати тест помилок у `src/test/java/com/eventrental/tests/integration/HtmlGeneratorIntegrationTest.java`: помилка читання або генерації друкує `ВІДМОВА: ...`, пропускає невиконаний рядок успіху та повертає невдалий код.
 
 ### Implementation for User Story 3
 
-- [ ] T035 [US3] Створити `src/main/java/com/eventrental/web/StaticHtmlGenerator.java`, який читає через той самий singleton `PositionStorageService`, що інжектується в `RentalRequest`, екранує лише HTML-текст клітинок за FR-015 і записує UTF-8 у `target/eventrental.html`.
-- [ ] T036 [US3] Оновити `src/main/java/com/eventrental/demo/DemoApplication.java`, щоб після предметного demo-прогону читати позиції, створювати порожню таблицю для порожнього набору й обривати HTML-побудову при помилці читання.
-- [ ] T037 [US3] Оновити `src/main/java/com/eventrental/Main.java`, обробляючи помилки відкриття БД, читання, генерації та закриття спільного `Connection` як українські `ВІДМОВА: ...` рядки, пропускаючи рядки успіху при невиконаній операції й повертаючи невдалий код процесу.
-- [ ] T038 [US3] Додати останні рядки успіху до консольного контракту в `src/main/java/com/eventrental/demo/DemoApplication.java`: `УСПІХ: Дані збережено у target/eventrental.db` і `УСПІХ: Вебсторінку створено: target/eventrental.html`.
+- [X] T035 [US3] Створити `src/main/java/com/eventrental/web/StaticHtmlGenerator.java`, який читає через той самий singleton `PositionStorageService`, що інжектується в `RentalRequest`, екранує лише HTML-текст клітинок за FR-015 і записує UTF-8 у `target/eventrental.html`.
+- [X] T036 [US3] Оновити `src/main/java/com/eventrental/demo/DemoApplication.java`, щоб після предметного demo-прогону читати позиції, створювати порожню таблицю для порожнього набору й обривати HTML-побудову при помилці читання.
+- [X] T037 [US3] Оновити `src/main/java/com/eventrental/Main.java`, обробляючи помилки відкриття БД, читання, генерації та закриття спільного `Connection` як українські `ВІДМОВА: ...` рядки, пропускаючи рядки успіху при невиконаній операції й повертаючи невдалий код процесу.
+- [X] T038 [US3] Додати останні рядки успіху до консольного контракту в `src/main/java/com/eventrental/demo/DemoApplication.java`: `УСПІХ: Дані збережено у target/eventrental.db` і `УСПІХ: Вебсторінку створено: target/eventrental.html`.
 
 **Checkpoint**: US3 незалежно перевіряє SQLite→HTML-потік, порожній набір, екранування, UTF-8 і точні фінальні рядки успіху.
 
@@ -124,17 +124,17 @@
 
 **Purpose**: Узгодити збірку, документацію, UML/CRC та повну перевірку артефактів.
 
-- [ ] T039 [P] Оновити Maven test runner `src/test/java/com/eventrental/tests/EventRentalTestRunner.java`, щоб через Maven test classpath послідовно запускав усі unit-, integration- та contract-перевірки й повертав нуль після успіху.
-- [ ] T040 [P] Оновити contract-перевірки в `src/test/java/com/eventrental/tests/contract/CliContractTest.java`, `src/test/java/com/eventrental/tests/contract/DemoConsoleContractTest.java` і `src/test/java/com/eventrental/tests/contract/DocumentationContractTest.java`.
-- [ ] T041 Оновити `README.md` для Maven-артефакту `eventrental`, вимоги JDK 21 або новішого та налаштованого `JAVA_HOME`, Windows-команди `chcp 65001`, команди `mvn clean compile exec:java`, тестової команди з test classpath і шляху `target/eventrental.html`.
-- [ ] T042 Узгоджено оновити копії діаграми класів `docs/class.mmd` і `docs/class-diagram.md`: показати `EventRentalModule extends AbstractModule`, зв'язок `PositionStorageService` → `SQLitePositionStorageService`, singleton `Connection` через `@Provides`, `RentalRequest` з `@Inject`-конструктором, фабричний ланцюжок і повний перелік композицій/агрегацій із FR-004.
-- [ ] T043 Узгоджено оновити копії діаграми послідовності `docs/sequence.mmd` і `docs/sequence-diagram.md`: відобразити `Guice.createInjector`, конфігурацію `configure`/`bind`, надання `Connection` через `@Provides`, `createChildInjector` із runtime-`Event`, `getInstance(RentalRequest.class)` та constructor injection, збереження, читання тим самим сервісом і генерацію HTML.
-- [ ] T044 Оновити обидві копії CRC-карток `docs/crc-cards.md` і `docs/crc.xlsx`, узгодивши відповідальності модулю, фабрики, абстракцій у `service`, SQLite-сервісу, `RentalRequest` і `StaticHtmlGenerator`.
-- [ ] T045 Оновити `specs/003-maven-guice-sqlite/quickstart.md` для фактичних Maven-команд і перевірки бази, повторного запуску, HTML і навмисної відмови.
-- [ ] T046 Виконати `mvn clean compile exec:java` і підтвердити одночасну появу `target/eventrental.db` та `target/eventrental.html`, однаковий singleton-сервіс для запису/читання, закриття спільного `Connection` після запуску й незмінність наявних українських предметних повідомлень.
-- [ ] T047 Виконати `mvn test-compile exec:java -Dexec.mainClass=com.eventrental.tests.EventRentalTestRunner -Dexec.classpathScope=test` і усунути невдалі unit-, integration- або contract-перевірки.
-- [ ] T048 Повторити demo-команду без `mvn clean`, перевірити, що вся таблиця `request_positions` очищується на початку запуску та після нього містить лише актуальний набір.
-- [ ] T049 Перевірити у UTF-8 базу, HTML і консольний контракт, а також точне екранування `&`, `<`, `>`, `"`, `'` як HTML-тексту п'яти клітинок `target/eventrental.html`.
+- [X] T039 [P] Оновити Maven test runner `src/test/java/com/eventrental/tests/EventRentalTestRunner.java`, щоб через Maven test classpath послідовно запускав усі unit-, integration- та contract-перевірки й повертав нуль після успіху.
+- [X] T040 [P] Оновити contract-перевірки в `src/test/java/com/eventrental/tests/contract/CliContractTest.java`, `src/test/java/com/eventrental/tests/contract/DemoConsoleContractTest.java` і `src/test/java/com/eventrental/tests/contract/DocumentationContractTest.java`.
+- [X] T041 Оновити `README.md` для Maven-артефакту `eventrental`, вимоги JDK 21 або новішого та налаштованого `JAVA_HOME`, Windows-команди `chcp 65001`, команди `mvn clean compile exec:java`, тестової команди з test classpath і шляху `target/eventrental.html`.
+- [X] T042 Узгоджено оновити копії діаграми класів `docs/class.mmd` і `docs/class-diagram.md`: показати `EventRentalModule extends AbstractModule`, зв'язок `PositionStorageService` → `SQLitePositionStorageService`, singleton `Connection` через `@Provides`, `RentalRequest` з `@Inject`-конструктором, фабричний ланцюжок і повний перелік композицій/агрегацій із FR-004.
+- [X] T043 Узгоджено оновити копії діаграми послідовності `docs/sequence.mmd` і `docs/sequence-diagram.md`: відобразити `Guice.createInjector`, конфігурацію `configure`/`bind`, надання `Connection` через `@Provides`, `createChildInjector` із runtime-`Event`, `getInstance(RentalRequest.class)` та constructor injection, збереження, читання тим самим сервісом і генерацію HTML.
+- [X] T044 Оновити обидві копії CRC-карток `docs/crc-cards.md` і `docs/crc.xlsx`, узгодивши відповідальності модулю, фабрики, абстракцій у `service`, SQLite-сервісу, `RentalRequest` і `StaticHtmlGenerator`.
+- [X] T045 Оновити `specs/003-maven-guice-sqlite/quickstart.md` для фактичних Maven-команд і перевірки бази, повторного запуску, HTML і навмисної відмови.
+- [X] T046 Виконати `mvn clean compile exec:java` і підтвердити одночасну появу `target/eventrental.db` та `target/eventrental.html`, однаковий singleton-сервіс для запису/читання, закриття спільного `Connection` після запуску й незмінність наявних українських предметних повідомлень.
+- [X] T047 Виконати `mvn test-compile exec:java -Dexec.mainClass=com.eventrental.tests.EventRentalTestRunner -Dexec.classpathScope=test` і усунути невдалі unit-, integration- або contract-перевірки.
+- [X] T048 Повторити demo-команду без `mvn clean`, перевірити, що вся таблиця `request_positions` очищується на початку запуску та після нього містить лише актуальний набір.
+- [X] T049 Перевірити у UTF-8 базу, HTML і консольний контракт, а також точне екранування `&`, `<`, `>`, `"`, `'` як HTML-тексту п'яти клітинок `target/eventrental.html`.
 
 **Checkpoint**: Maven-збірка, усі тести, артефакти БД/HTML та документація узгоджені й перевірені.
 

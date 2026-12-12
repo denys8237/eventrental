@@ -2,6 +2,16 @@ sequenceDiagram
     autonumber
     title UML-послідовність — демонстраційний цикл прокату
 
+    participant Main
+    participant Guice
+    participant Injector
+    participant EventRentalModule
+    participant GuiceRentalRequestFactory
+    participant ChildInjector
+    participant PositionStorageService
+    participant SQLitePositionStorageService
+    participant Connection
+    participant StaticHtmlGenerator
     actor O as Організатор
     participant OS as Organizer
     participant RS as RentalRequestService
@@ -16,16 +26,42 @@ sequenceDiagram
     participant DS as DamageService
     participant App as DemoApplication
 
+    Main->>Guice: createInjector(new EventRentalModule())
+    Guice->>EventRentalModule: configure()
+    EventRentalModule->>Injector: bind(PositionStorageService).to(SQLitePositionStorageService).in(Singleton)
+    EventRentalModule->>Connection: @Provides singleton Connection
+    Guice-->>Main: Injector
+    Main->>GuiceRentalRequestFactory: new GuiceRentalRequestFactory(injector)
+    Main->>App: run()
+    App->>PositionStorageService: prepareCurrentDataSet()
+    PositionStorageService->>SQLitePositionStorageService: prepareCurrentDataSet()
+    SQLitePositionStorageService->>Connection: CREATE TABLE IF NOT EXISTS, DELETE FROM request_positions
+
     rect rgb(235, 245, 255)
         Note over O,RR: 1. Заявка організатора
         O->>OS: createRequest(Event)
         OS->>RS: createRequest(Event)
-        RS->>RR: new RentalRequest(Event)
+        RS->>GuiceRentalRequestFactory: create(Event)
+        GuiceRentalRequestFactory->>Injector: createChildInjector(bind(Event).toInstance(event))
+        Injector-->>GuiceRentalRequestFactory: дочірній Injector
+        GuiceRentalRequestFactory->>ChildInjector: getInstance(RentalRequest.class)
+        ChildInjector->>PositionStorageService: resolve constructor dependency
+        ChildInjector->>RR: @Inject RentalRequest(Event, PositionStorageService)
+        RR-->>ChildInjector: RentalRequest
+        ChildInjector-->>GuiceRentalRequestFactory: RentalRequest
+        GuiceRentalRequestFactory-->>RS: RentalRequest
         RS-->>OS: OperationResult.success
         OS-->>O: OperationResult
         O->>OS: addPosition(request, "LIGHT", 2)
         OS->>RS: addPosition(request, "LIGHT", 2)
         RS->>RR: addPosition(RequestPosition)
+        RR->>PositionStorageService: savePosition(request, position)
+        PositionStorageService->>SQLitePositionStorageService: savePosition(request, position)
+        SQLitePositionStorageService->>Connection: INSERT INTO request_positions
+        Connection-->>SQLitePositionStorageService: запис збережено
+        SQLitePositionStorageService-->>PositionStorageService: успіх
+        PositionStorageService-->>RR: успіх
+        RR->>RR: додати позицію до списку після збереження
         RS-->>O: OperationResult, стан NEW
     end
 
@@ -79,3 +115,15 @@ sequenceDiagram
         ES->>RR: AWAITING_INSPECTION -> COMPLETED
         ES-->>M: повернення підтверджено
     end
+
+    App->>StaticHtmlGenerator: generate()
+    StaticHtmlGenerator->>PositionStorageService: readPositions()
+    PositionStorageService->>SQLitePositionStorageService: readPositions()
+    SQLitePositionStorageService->>Connection: SELECT ... ORDER BY rental_request_id, equipment_code
+    Connection-->>SQLitePositionStorageService: збережені рядки
+    SQLitePositionStorageService-->>PositionStorageService: RequestPositionRow[]
+    PositionStorageService-->>StaticHtmlGenerator: RequestPositionRow[]
+    StaticHtmlGenerator->>StaticHtmlGenerator: сформувати повний HTML і екранувати клітинки
+    StaticHtmlGenerator-->>App: target/eventrental.html створено
+    App-->>Main: сценарій завершено
+    Main->>Connection: close() у finally

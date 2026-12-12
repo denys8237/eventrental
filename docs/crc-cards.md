@@ -1,12 +1,12 @@
 # CRC-картки класів EventRental
 
-Картки описують усі типи з `src/com/eventrental/`. Відповідальності та співпраця синхронізовані з аркушем `CRC Cards` у `crc.xlsx`.
+Картки описують усі типи з `src/main/java/com/eventrental/`. Відповідальності та співпраця синхронізовані з аркушами книги `crc.xlsx`.
 
 ## Main
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Створити in-memory репозиторій, ініціалізувати demo-дані та запустити сценарій. | `InMemoryRentalRepository`, `DemoData`, `DemoApplication` |
+| Створити Guice Injector, вручну зібрати фабрику та HTML-генератор, закрити JDBC-з'єднання й керувати кодом завершення. | `EventRentalModule`, `Injector`, `GuiceRentalRequestFactory`, `StaticHtmlGenerator`, `Connection`, `DemoApplication` |
 
 ## DemoData
 
@@ -18,13 +18,13 @@
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Координувати чотири demo-сценарії, окрему відмову переходу та друк OperationResult. | `Organizer`, `RentalManager`, `Installer`, `RentalRequestService`, `AvailabilityService`, `EquipmentSetService`, `InstallationService`, `DamageService`, `InMemoryRentalRepository` |
+| Підготувати набір у сховищі, координувати demo-сценарії та надрукувати результати; створити HTML після сценарію. | `RentalRequestFactory`, `PositionStorageService`, `StaticHtmlGenerator`, `Organizer`, `RentalManager`, `Installer`, `RentalRequestService`, `InMemoryRentalRepository` |
 
 ## ConsoleApplication
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Надавати інтерактивне меню ролей, приймати команди й викликати рольові операції. | `ConsoleInput`, `Organizer`, `RentalManager`, `Installer`, сервіси, `InMemoryRentalRepository` |
+| Підготувати набір у сховищі, надавати інтерактивне меню ролей і створювати заявки через обов'язкову фабрику. | `RentalRequestFactory`, `PositionStorageService`, `ConsoleInput`, `Organizer`, `RentalManager`, `Installer`, сервіси, `InMemoryRentalRepository` |
 
 ## ConsoleInput
 
@@ -60,7 +60,7 @@
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Зберігати дані заявки, позиції, комплект, звіти й результати перевірок; делегувати перевірку дозволених переходів своєму стану. | `Event`, `RequestPosition`, `EquipmentSet`, `DamageReport`, `ReturnInspection`, `RentalRequestState`, `WarehouseService` |
+| Зберігати дані заявки, позиції, комплект, звіти й результати перевірок; зберігати позицію до зміни пам'яті та делегувати перевірку переходів стану. | `Event`, `PositionStorageService`, `RequestPosition`, `EquipmentSet`, `DamageReport`, `ReturnInspection`, `RentalRequestState`, `WarehouseService` |
 
 ## Event
 
@@ -168,7 +168,7 @@
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Створювати й зберігати заявки, додавати позиції з каталогу та шукати заявку за UUID. | `RentalRequestRepository`, `EquipmentRepository`, `RentalRequest`, `Event`, `RequestPosition`, `OperationResult` |
+| Створювати заявки через `RentalRequestFactory`, зберігати їх, додавати позиції з каталогу та шукати за UUID; розділяти помилки валідації й збереження. | `RentalRequestFactory`, `PositionStorageException`, `RentalRequestRepository`, `EquipmentRepository`, `RentalRequest`, `Event`, `RequestPosition`, `OperationResult` |
 
 ## EquipmentSetService
 
@@ -241,3 +241,69 @@
 | Відповідальності | Співпрацює з |
 |---|---|
 | Відхиляти повторне комплектування, монтаж, демонтаж, пошкодження та повернення завершеної заявки. | `RentalRequestState`, `RentalRequest` |
+
+## EventRentalModule
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Прив'язувати сховище до singleton SQLite-сервісу та надавати singleton JDBC-`Connection`. | `AbstractModule`, `PositionStorageService`, `SQLitePositionStorageService`, `Connection` |
+
+## GuiceRentalRequestFactory
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Передавати runtime-`Event` дочірньому Injector і отримувати `RentalRequest`. | `Injector`, `RentalRequest`, `RentalRequestFactory`, `Event` |
+
+## PositionStorageService
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Визначати підготовку набору, збереження й читання позицій без прив'язки до SQLite. | `RentalRequest`, `RequestPosition`, `RequestPositionRow` |
+
+## RentalRequestFactory
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Створювати `RentalRequest` для runtime-події без залежності сервісу від конкретного механізму DI. | `RentalRequestService`, `GuiceRentalRequestFactory`, `Event` |
+
+## RequestPositionRow
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Переносити п'ять збережених атрибутів позиції між сховищем і генератором HTML. | `PositionStorageService`, `SQLitePositionStorageService`, `StaticHtmlGenerator` |
+
+## SQLitePositionStorageService
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Створювати й очищати таблицю, виконувати параметризовані INSERT/SELECT та читати рядки. | `Connection`, `PositionStorageService`, `RequestPositionRow` |
+
+## StaticHtmlGenerator
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Читати рядки сховища, екранувати HTML-клітинки та записувати UTF-8 сторінку. | `PositionStorageService`, `RequestPositionRow` |
+
+## PositionStorageException
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Представляти помилки запису позиції, щоб сервіс заявки додавав префікс лише до помилок збереження. | `SQLitePositionStorageService`, `RentalRequestService` |
+
+## AbstractModule
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Надавати базовий контракт конфігурації та прив'язок Guice-модуля. | `EventRentalModule`, `Injector` |
+
+## Injector
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Створювати дочірній інжектор, надавати екземпляри та вирішувати залежності об'єктів. | `Main`, `EventRentalModule`, `GuiceRentalRequestFactory`, `RentalRequest` |
+
+## Connection
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Надавати спільне JDBC-з'єднання для SQLite-операцій і закриватися після завершення застосунку. | `EventRentalModule`, `SQLitePositionStorageService`, `Main` |

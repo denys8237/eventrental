@@ -14,17 +14,22 @@ classDiagram
         -DamageService damageService
         -InstallationService installationService
         -RentalRequestService rentalRequestService
+        -RentalRequestFactory rentalRequestFactory
+        -PositionStorageService positionStorageService
+        -StaticHtmlGenerator htmlGenerator
         -Organizer organizer
         -RentalManager rentalManager
         -Installer installer
-        +DemoApplication(InMemoryRentalRepository)
+        +DemoApplication(InMemoryRentalRepository, RentalRequestFactory, PositionStorageService, StaticHtmlGenerator)
         +run() void
         -printOperation(OperationResult) void
     }
     class ConsoleApplication {
         -InMemoryRentalRepository repository
         -ConsoleInput input
-        +ConsoleApplication(InMemoryRentalRepository)
+        -RentalRequestFactory requestFactory
+        -PositionStorageService positionStorageService
+        +ConsoleApplication(InMemoryRentalRepository, RentalRequestFactory, PositionStorageService)
         +run() void
         -organizerMenu(Organizer, RentalRequestService) void
         -addPositionsLoop(Organizer, RentalRequest) void
@@ -92,7 +97,8 @@ classDiagram
         -EquipmentSet equipmentSet
         -RentalRequestStatus status
         -RentalRequestState state
-        +RentalRequest(Event)
+        -PositionStorageService positionStorageService
+        +RentalRequest(Event, PositionStorageService) @Inject
         +getId() UUID
         +getEvent() Event
         +getOrganizerName() String
@@ -266,7 +272,8 @@ classDiagram
     class RentalRequestService {
         -RentalRequestRepository requestRepository
         -EquipmentRepository equipmentRepository
-        +RentalRequestService(RentalRequestRepository, EquipmentRepository)
+        -RentalRequestFactory rentalRequestFactory
+        +RentalRequestService(RentalRequestRepository, EquipmentRepository, RentalRequestFactory)
         +createRequest(Event) OperationResult
         +findById(UUID) Optional~RentalRequest~
         +addPosition(RentalRequest, String, int) OperationResult
@@ -464,3 +471,78 @@ classDiagram
     RentalRequest ..> WarehouseService : reserveItems
     DemoData ..> Equipment
     DemoData ..> EquipmentItem
+
+    class EventRentalModule {
+        <<AbstractModule>>
+        #configure() void
+        ~provideConnection() Connection
+    }
+    class GuiceRentalRequestFactory {
+        -Injector rootInjector
+        +GuiceRentalRequestFactory(Injector)
+        +create(Event) RentalRequest
+    }
+    class RentalRequestFactory {
+        <<interface>>
+        +create(Event) RentalRequest
+    }
+    class PositionStorageService {
+        <<interface>>
+        +prepareCurrentDataSet() void
+        +savePosition(RentalRequest, RequestPosition) void
+        +readPositions() List~RequestPositionRow~
+    }
+    class SQLitePositionStorageService {
+        -Connection connection
+        +prepareCurrentDataSet() void
+        +savePosition(RentalRequest, RequestPosition) void
+        +readPositions() List~RequestPositionRow~
+    }
+    class RequestPositionRow {
+        <<record>>
+        +RequestPositionRow(String, String, String, int, String)
+        +rentalRequestId() String
+        +equipmentCode() String
+        +equipmentName() String
+        +requestedQuantity() int
+        +availabilityStatus() String
+    }
+    class StaticHtmlGenerator {
+        -PositionStorageService storage
+        +StaticHtmlGenerator(PositionStorageService)
+        +generate() void
+    }
+    class PositionStorageException {
+        +PositionStorageException(String, Throwable)
+    }
+    class AbstractModule {
+        <<abstract>>
+        #configure() void
+    }
+    class Injector {
+        <<interface>>
+        +createChildInjector(Module...) Injector
+        +getInstance(Class) Object
+    }
+    class Connection {
+        <<interface>>
+        +close() void
+    }
+
+    EventRentalModule --|> AbstractModule
+    EventRentalModule --> PositionStorageService : bind
+    EventRentalModule --> SQLitePositionStorageService : singleton
+    EventRentalModule ..> Connection : @Provides singleton
+    PositionStorageService <|.. SQLitePositionStorageService
+    RentalRequestFactory <|.. GuiceRentalRequestFactory
+    GuiceRentalRequestFactory ..> RentalRequest : createChildInjector/getInstance
+    GuiceRentalRequestFactory --> Injector
+    Injector ..> RentalRequest
+    RentalRequest --> PositionStorageService : @Inject
+    RentalRequestService --> RentalRequestFactory
+    StaticHtmlGenerator --> PositionStorageService
+    SQLitePositionStorageService ..> PositionStorageException
+    Main ..> Injector : Guice.createInjector
+    Main ..> EventRentalModule
+    Main ..> GuiceRentalRequestFactory : new
+    Main ..> Connection : close in finally
