@@ -1,33 +1,36 @@
 # UML: діаграма станів
 
-## Стан заявки
-
 ```mermaid
 ---
-title: Життєвий цикл заявки
+title: Стани заявки та одиниць обладнання
 ---
 stateDiagram-v2
-    [*] --> NEW
-    NEW --> EQUIPMENT_SET_READY: успішне формування комплекту
-    EQUIPMENT_SET_READY --> INSTALLATION_IN_PROGRESS: початок монтажу
-    INSTALLATION_IN_PROGRESS --> AWAITING_INSPECTION: монтаж завершено
-    INSTALLATION_IN_PROGRESS --> AWAITING_INSPECTION: демонтаж виконано
-    AWAITING_INSPECTION --> COMPLETED: усі одиниці перевірені
+    [*] --> NEW: створення RentalRequest
+
+    NEW --> EQUIPMENT_SET_READY: успішний EquipmentSetService.formSet
+    NEW --> NEW: відмова Installer.startInstallation, OperationResult.failure
+
+    EQUIPMENT_SET_READY --> INSTALLATION_IN_PROGRESS: Installer.startInstallation
+    INSTALLATION_IN_PROGRESS --> INSTALLATION_IN_PROGRESS: Installer.completeInstallation
+    INSTALLATION_IN_PROGRESS --> AWAITING_INSPECTION: Installer.startDismantling після завершення монтажу
+    AWAITING_INSPECTION --> AWAITING_INSPECTION: реєстрація пошкодження або перевірка справної одиниці
+    AWAITING_INSPECTION --> COMPLETED: усі одиниці перевірені, EquipmentSetService.completeReturn
     COMPLETED --> [*]
 
-    NEW --> NEW: недопустима операція
-    EQUIPMENT_SET_READY --> EQUIPMENT_SET_READY: недопустима операція
-```
+    note right of INSTALLATION_IN_PROGRESS
+        Завершення монтажу лише встановлює внутрішній прапорець.
+        До AWAITING_INSPECTION переходить демонтаж.
+    end note
 
-## Стан конкретної одиниці
-
-```mermaid
-stateDiagram-v2
-    [*] --> AVAILABLE
-    AVAILABLE --> RESERVED: одиницю включено до комплекту
-    RESERVED --> IN_USE: монтаж розпочато
-    IN_USE --> AVAILABLE: повернення підтверджено
-    IN_USE --> DAMAGED: пошкодження зафіксовано
-    RESERVED --> DAMAGED: пошкодження виявлено після повернення
-    DAMAGED --> [*]
+    state "Стани одиниці EquipmentItemStatus" as Item {
+        [*] --> AVAILABLE
+        AVAILABLE --> RESERVED: одиницю включено до комплекту
+        RESERVED --> IN_USE: початок монтажу
+        IN_USE --> DAMAGED: виявлено та зареєстровано пошкодження
+        IN_USE --> AVAILABLE: повернення справної одиниці
+    }
+    note right of DAMAGED
+        Пошкоджена одиниця лишається DAMAGED
+        після перевірки й завершення повернення.
+    end note
 ```

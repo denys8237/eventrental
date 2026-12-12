@@ -35,7 +35,9 @@ public class EquipmentSetService {
         java.util.Map<String, Integer> assignedCounts = new java.util.LinkedHashMap<>();
         for (RequestPosition position : request.getPositions()) {
             int count = 0;
-            for (EquipmentItem item : position.getEquipment().getItems()) {
+            java.util.List<EquipmentItem> sortedItems = new java.util.ArrayList<>(position.getEquipment().getItems());
+            sortedItems.sort(java.util.Comparator.comparing(EquipmentItem::getItemId));
+            for (EquipmentItem item : sortedItems) {
                 if (count >= position.getRequestedQuantity()) break;
                 if (item.getStatus() != EquipmentItemStatus.AVAILABLE) continue;
                 boolean reservedByOtherRequest = false;
@@ -46,6 +48,7 @@ public class EquipmentSetService {
                 }
                 if (!reservedByOtherRequest) {
                     item.setStatus(EquipmentItemStatus.RESERVED);
+                    item.setAssignedRequestId(request.getId());
                     equipmentSet.addItem(item);
                     count++;
                 }
@@ -57,6 +60,7 @@ public class EquipmentSetService {
             if (assigned < position.getRequestedQuantity()) {
                 for (EquipmentItem item : equipmentSet.getItems()) {
                     if (item.getStatus() == EquipmentItemStatus.RESERVED) item.setStatus(EquipmentItemStatus.AVAILABLE);
+                    item.setAssignedRequestId(null);
                 }
                 return OperationResult.failure("Не вдалося призначити повну кількість: " + position.getEquipment().getName());
             }
@@ -72,11 +76,14 @@ public class EquipmentSetService {
     public OperationResult completeReturn(RentalRequest request) {
         if (request == null) return OperationResult.failure("Заявку не знайдено.");
         if (!request.getState().canCompleteReturn()) return OperationResult.failure("Повернення неможливе в поточному стані заявки.");
-        if (request.getEquipmentSet() == null || !request.getEquipmentSet().isAllItemsInspected()) {
+        if (request.getEquipmentSet() == null) return OperationResult.failure("У заявці немає комплекту.");
+        if (!request.getEquipmentSet().isAllItemsInspected()
+                || request.getEquipmentSet().getReturnInspections().size() != request.getEquipmentSet().getItems().size()) {
             return OperationResult.failure("Не всі одиниці комплекту перевірені.");
         }
         for (EquipmentItem item : request.getEquipmentSet().getItems()) {
             if (item.getStatus() != EquipmentItemStatus.DAMAGED) item.setStatus(EquipmentItemStatus.AVAILABLE);
+            item.setAssignedRequestId(null);
         }
         request.getEquipmentSet().setInspectionCompleted(true);
         request.getState().completeReturn(request);

@@ -21,5 +21,15 @@ public class RentalManager extends RentalParticipant implements IEquipmentAvaila
     public OperationResult formEquipmentSet(RentalRequest request) { return equipmentSetService.formSet(request); }
     public OperationResult reportDamage(RentalRequest request, String itemId, String description) { return damageService.reportDamage(request, itemId, description); }
     public OperationResult completeReturn(RentalRequest request) { return equipmentSetService.completeReturn(request); }
+    public OperationResult completeReturnWithInspection(RentalRequest request, String healthyItemId) {
+        OperationResult inspected = damageService.markItemInspected(request, healthyItemId);
+        if (!inspected.isSuccess()) return inspected;
+        OperationResult returned = equipmentSetService.completeReturn(request);
+        if (returned.isSuccess()) {
+            return OperationResult.success(inspected.getMessage() + " Повернення завершено. Стан: "
+                    + request.getStatus() + ".");
+        }
+        return returned;
+    }
     public String getRoleName() { return "RentalManager"; }
 }

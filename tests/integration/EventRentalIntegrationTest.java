@@ -9,6 +9,27 @@ import java.time.LocalDate;
 /** Інтеграційна перевірка повного сценарію заявка — комплект — монтаж — повернення. */
 public class EventRentalIntegrationTest {
     public static void run() {
+        InMemoryRentalRepository demoRepository = new InMemoryRentalRepository();
+        com.eventrental.demo.DemoData.initialize(demoRepository);
+        AvailabilityService demoAvailability = new InMemoryAvailabilityService(demoRepository);
+        RentalRequestService demoRequests = new RentalRequestService(demoRepository, demoRepository);
+        EquipmentSetService demoSet = new EquipmentSetService(demoRepository, demoRepository, demoAvailability);
+        DamageService demoDamage = new DamageService(demoRepository);
+        RentalRequest demoRequest = new RentalRequest(new Event("Демо", "Київ", LocalDate.now().plusDays(1)));
+        demoRequests.findById(demoRequest.getId());
+        demoRepository.save(demoRequest);
+        Equipment light = demoRepository.findEquipmentById("LIGHT").orElseThrow();
+        demoRequest.addPosition(new RequestPosition(light, 2));
+        if (!demoSet.formSet(demoRequest).isSuccess()) throw new AssertionError("Demo-комплект не сформовано.");
+        InstallationService demoInstallation = new InstallationService();
+        if (!demoInstallation.startInstallation(demoRequest).isSuccess()) throw new AssertionError("Demo-монтаж не розпочато.");
+        if (!demoInstallation.completeInstallation(demoRequest).isSuccess()) throw new AssertionError("Demo-монтаж не завершено.");
+        if (!demoInstallation.startDismantling(demoRequest).isSuccess()) throw new AssertionError("Demo-демонтаж не виконано.");
+        if (!demoDamage.reportDamage(demoRequest, "LIGHT-002", "Подряпина корпусу").isSuccess()) throw new AssertionError("Пошкодження demo не зареєстровано.");
+        if (!demoDamage.markItemInspected(demoRequest, "LIGHT-001").isSuccess()) throw new AssertionError("LIGHT-001 не перевірено.");
+        if (!demoSet.completeReturn(demoRequest).isSuccess()) throw new AssertionError("Demo-повернення не завершено.");
+        if (demoRequest.getStatus() != RentalRequestStatus.COMPLETED) throw new AssertionError("Ланцюжок demo не завершився у COMPLETED.");
+
         InMemoryRentalRepository repository = new InMemoryRentalRepository();
         Equipment equipment = new Equipment("SPEAK", "Акустика", "Звук");
         equipment.addItem(new EquipmentItem("SPEAK-1"));

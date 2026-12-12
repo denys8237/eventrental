@@ -9,7 +9,10 @@ public class InstallationService {
     public OperationResult startInstallation(RentalRequest request) {
         if (request == null) return OperationResult.failure("Заявку не знайдено.");
         try {
-            if (!request.getState().canStartInstallation()) return OperationResult.failure("Монтаж неможливий у поточному стані заявки.");
+            if (!request.getState().canStartInstallation()) {
+                return OperationResult.failure("Початок монтажу відхилено. Причина: монтаж неможливий "
+                        + "у поточному стані заявки. Поточний стан: " + request.getStatus() + ".");
+            }
             request.getState().startInstallation(request);
             if (request.getEquipmentSet() != null) {
                 for (EquipmentItem item : request.getEquipmentSet().getItems()) item.setStatus(EquipmentItemStatus.IN_USE);

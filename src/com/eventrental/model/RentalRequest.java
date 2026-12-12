@@ -11,8 +11,10 @@ import java.util.UUID;
 public class RentalRequest {
     private final UUID id = UUID.randomUUID();
     private final Event event;
+    private String organizerName = "Організатор демо";
     private final List<RequestPosition> positions;
     private final List<DamageReport> damageReports = new ArrayList<>();
+    private final List<ReturnInspection> returnInspections = new ArrayList<>();
     private EquipmentSet equipmentSet;
     private RentalRequestStatus status;
     private RentalRequestState state;
@@ -28,8 +30,14 @@ public class RentalRequest {
 
     public UUID getId() { return id; }
     public Event getEvent() { return event; }
+    public String getOrganizerName() { return organizerName; }
+    public void setOrganizerName(String organizerName) {
+        if (organizerName == null || organizerName.isBlank()) throw new IllegalArgumentException("Назва організатора обов'язкова.");
+        this.organizerName = organizerName;
+    }
     public List<RequestPosition> getPositions() { return positions; }
     public List<DamageReport> getDamageReports() { return Collections.unmodifiableList(damageReports); }
+    public List<ReturnInspection> getReturnInspections() { return Collections.unmodifiableList(returnInspections); }
     public EquipmentSet getEquipmentSet() { return equipmentSet; }
     public RentalRequestStatus getStatus() { return status; }
     public RentalRequestState getState() { return state; }
@@ -44,6 +52,13 @@ public class RentalRequest {
     public void setStatus(RentalRequestStatus status) { this.status = status; }
     public void setState(RentalRequestState state) { this.state = state; }
     public void addDamageReport(DamageReport damageReport) { damageReports.add(damageReport); }
+    public void addReturnInspection(ReturnInspection inspection) {
+        if (inspection == null) throw new IllegalArgumentException("Результат перевірки обов'язковий.");
+        if (returnInspections.stream().anyMatch(value -> value.getEquipmentItemId().equals(inspection.getEquipmentItemId()))) {
+            throw new IllegalStateException("Повторна перевірка одиниці заборонена.");
+        }
+        returnInspections.add(inspection);
+    }
 
     public void reserveItems(com.eventrental.service.WarehouseService warehouseService) {
         if (warehouseService == null) throw new IllegalArgumentException("Сервіс складу обов'язковий.");

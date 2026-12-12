@@ -1,31 +1,32 @@
 ---
-title: Життєвий цикл заявки на прокат обладнання
+title: Стани заявки та одиниць обладнання
 ---
-
 stateDiagram-v2
+    [*] --> NEW: створення RentalRequest
 
-    [*] --> NEW: Організатор створює заявку
+    NEW --> EQUIPMENT_SET_READY: успішний EquipmentSetService.formSet
+    NEW --> NEW: відмова Installer.startInstallation, OperationResult.failure
 
-    NEW --> EQUIPMENT_SET_READY: Менеджер повністю сформував комплект
-    NEW --> REJECTED: недостатня доступність або недопустима дата
-    REJECTED --> [*]
+    EQUIPMENT_SET_READY --> INSTALLATION_IN_PROGRESS: Installer.startInstallation
+    INSTALLATION_IN_PROGRESS --> INSTALLATION_IN_PROGRESS: Installer.completeInstallation
+    INSTALLATION_IN_PROGRESS --> AWAITING_INSPECTION: Installer.startDismantling після завершення монтажу
+    AWAITING_INSPECTION --> AWAITING_INSPECTION: реєстрація пошкодження або перевірка справної одиниці
+    AWAITING_INSPECTION --> COMPLETED: усі одиниці перевірені, EquipmentSetService.completeReturn
+    COMPLETED --> [*]
 
-    EQUIPMENT_SET_READY --> INSTALLATION_IN_PROGRESS: Монтажник починає монтаж
+    note right of INSTALLATION_IN_PROGRESS
+        Завершення монтажу лише встановлює внутрішній прапорець.
+        До AWAITING_INSPECTION переходить демонтаж.
+    end note
 
-    INSTALLATION_IN_PROGRESS --> INSTALLED: Монтаж завершено
-    INSTALLED --> AWAITING_INSPECTION: Демонтаж виконано
-
-    AWAITING_INSPECTION --> COMPLETED: усі одиниці перевірені
-    AWAITING_INSPECTION --> AWAITING_INSPECTION: фіксація пошкодження однієї одиниці
-
-    COMPLETED --> [*]: повернення підтверджено
-
-    state "Конкретна одиниця обладнання" as Item {
+    state "Стани одиниці EquipmentItemStatus" as Item {
         [*] --> AVAILABLE
-        AVAILABLE --> RESERVED: включено до комплекту
-        RESERVED --> IN_USE: розпочато монтаж
+        AVAILABLE --> RESERVED: одиницю включено до комплекту
+        RESERVED --> IN_USE: початок монтажу
+        IN_USE --> DAMAGED: виявлено та зареєстровано пошкодження
         IN_USE --> AVAILABLE: повернення справної одиниці
-        RESERVED --> DAMAGED: пошкодження виявлено після повернення
-        IN_USE --> DAMAGED: пошкодження фіксує Менеджер
-        DAMAGED --> [*]
     }
+    note right of DAMAGED
+        Пошкоджена одиниця лишається DAMAGED
+        після перевірки й завершення повернення.
+    end note

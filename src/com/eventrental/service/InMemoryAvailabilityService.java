@@ -21,7 +21,9 @@ public class InMemoryAvailabilityService implements AvailabilityService
         for (RequestItem position : request.getPositions())
         {
             int available = 0;
-            for (EquipmentItem item : position.getEquipment().getItems())
+            java.util.List<EquipmentItem> sortedItems = new java.util.ArrayList<>(position.getEquipment().getItems());
+            sortedItems.sort(java.util.Comparator.comparing(EquipmentItem::getItemId));
+            for (EquipmentItem item : sortedItems)
             {
                 if (item.getStatus() != EquipmentItemStatus.AVAILABLE) continue;
                 boolean reserved = false;

@@ -11,26 +11,20 @@
 PowerShell (Windows):
 
 ```powershell
-$files = Get-ChildItem -Path src, tests -Filter *.java -Recurse | ForEach-Object { $_.FullName }
-javac -encoding UTF-8 -d out $files
+chcp 65001
+javac -encoding UTF-8 -d out src/com/eventrental/*.java src/com/eventrental/cli/*.java src/com/eventrental/demo/*.java src/com/eventrental/model/*.java src/com/eventrental/repository/*.java src/com/eventrental/role/*.java src/com/eventrental/service/*.java src/com/eventrental/state/*.java tests/*.java tests/unit/*.java tests/integration/*.java tests/contract/*.java
 ```
 
 Linux/macOS:
 
 ```bash
-find src tests -name "*.java" -print0 | xargs -0 javac -encoding UTF-8 -d out
-```
-
-Альтернативно для обох типів платформ можна передати точні шляхи джерел явно:
-
-```bash
-javac -encoding UTF-8 -d out $(find src tests -name "*.java")
+javac -encoding UTF-8 -d out src/com/eventrental/*.java src/com/eventrental/cli/*.java src/com/eventrental/demo/*.java src/com/eventrental/model/*.java src/com/eventrental/repository/*.java src/com/eventrental/role/*.java src/com/eventrental/service/*.java src/com/eventrental/state/*.java tests/*.java tests/unit/*.java tests/integration/*.java tests/contract/*.java
 ```
 
 ## Запуск demo
 
 ```powershell
-java -Dfile.encoding=UTF-8 -cp out com.eventrental.Main
+java "-Dfile.encoding=UTF-8" "-Dstdout.encoding=UTF-8" -cp out com.eventrental.Main
 ```
 
 Прототип не очікує вводу. Очікуваний ланцюжок:
@@ -48,7 +42,7 @@ COMPLETED
 ## Запуск усіх тестів
 
 ```powershell
-java -Dfile.encoding=UTF-8 -cp out com.eventrental.tests.EventRentalTestRunner
+java "-Dfile.encoding=UTF-8" "-Dstdout.encoding=UTF-8" -cp out com.eventrental.tests.EventRentalTestRunner
 ```
 
 Очікуваний завершальний рядок:
