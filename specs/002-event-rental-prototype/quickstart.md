@@ -8,11 +8,23 @@
 
 ## Компіляція
 
-PowerShell:
+PowerShell (Windows):
 
 ```powershell
 $files = Get-ChildItem -Path src, tests -Filter *.java -Recurse | ForEach-Object { $_.FullName }
 javac -encoding UTF-8 -d out $files
+```
+
+Linux/macOS:
+
+```bash
+find src tests -name "*.java" -print0 | xargs -0 javac -encoding UTF-8 -d out
+```
+
+Альтернативно для обох типів платформ можна передати точні шляхи джерел явно:
+
+```bash
+javac -encoding UTF-8 -d out $(find src tests -name "*.java")
 ```
 
 ## Запуск demo

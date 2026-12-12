@@ -145,7 +145,16 @@
 - [ ] T043 [P] Оновити `docs/crc.xlsx`, узгодивши відповідальності DemoApplication, DemoData, рольових класів, сервісів, репозиторіїв і станів із фактичним кодом.
 - [ ] T044 Оновити `README.md` з описом прототипу та командами компіляції й запуску для Windows (`chcp 65001`, `javac -encoding UTF-8`) і Linux/macOS.
 - [ ] T045 Перевірити й уточнити `specs/002-event-rental-prototype/quickstart.md` відповідно до фактичного demo-виводу та команди запуску тестів.
-- [ ] T046 Виконати повну збірку Java-командою з кореня репозиторію та запустити `tests/EventRentalTestRunner.java`, усунувши будь-яке невідповідне UTF-8 чи невдалий контракт.
+- [ ] T046 Виконати повну збірку Java-командою з кореня репозиторію та запустити `tests/EventRentalTestRunner.java`, усунувши будь-яке невідповідне UTF-8 чи невдалий контракт. Windows: `$files = Get-ChildItem -Path src, tests -Filter *.java -Recurse | ForEach-Object { $_.FullName }; javac -encoding UTF-8 -d out $files`. Linux/macOS: `find src tests -name "*.java" -print0 | xargs -0 javac -encoding UTF-8 -d out`.
+
+- [ ] T047 Узгодити `docs/state.mmd` із `RentalRequestStatus` і FR-ланцюжком: видалити або пояснити позастандартні стани `REJECTED` і `INSTALLED`, не використовуючи їх як стани заявки; відмову комплектування показати як залишення в `NEW`, а завершення монтажу відобразити переходом до `AWAITING_INSPECTION`.
+- [ ] T048 Синхронізувати Markdown-версії UML із вихідними діаграмами: зробити блоки Mermaid у `docs/class-diagram.md`, `docs/sequence-diagram.md` і `docs/state-diagram.md` ідентичними відповідно вмісту `docs/class.mmd`, `docs/sequence.mmd` і оновленого `docs/state.mmd`.
+- [ ] T049 Перевірити відповідність Markdown-описів джерельним артефактам: звірити `docs/use-case-diagram.md` із `docs/usecase.puml`, а `docs/crc-cards.md` із `docs/crc.xlsx`; усунути розбіжності в ролях, use case-ах, відповідальностях і взаємодіях.
+- [ ] T050 Додати перевірку SC-004 у `tests/contract/CliContractTest.java` або окрему documentation-contract перевірку: порівняти імена класів і методів у коді, `.mmd`/`.puml`, CRC-картках і Markdown-версіях; зафіксувати невідповідність як невдалий тест.
+- [ ] T051 Додати явну перевірку-примітку FR-022 у `tests/contract/DemoConsoleContractTest.java` або тестовий runner: для трьох одиниць не перевіряти жодного порогу швидкодії чи пропускної здатності та завершуватися лише перевірками функціональної поведінки.
+- [ ] T052 Закріпити в `tests/contract/DemoConsoleContractTest.java` і `specs/002-event-rental-prototype/contracts/demo-console.md` повний контракт тексту: успіх лише з префікса `УСПІХ:`, відмова лише з префікса `ВІДМОВА:` і обов'язковими дією, причиною та наслідком для стану чи резерву.
+- [ ] T053 Додати в `specs/002-event-rental-prototype/data-model.md` явне розмежування fixed demo-обмежень та загальної предметної логіки та перевірити, що моделі і сервісні правила не жорстко прив'язують загальний каталог лише до одного типу або однієї заявки поза demo-фабрикою.
+- [ ] T054 Переглянути повтори початкового каталогу, комплекту й пошкодження у `specs/002-event-rental-prototype/spec.md`: зберегти одні й ті самі точні значення для traceability, не вводити додаткові варіанти та посилатися на єдиний source of truth у вимогах і критерії успіху.
 
 ---
 
