@@ -19,22 +19,8 @@ public class CliContractTest {
         OperationResult failure = OperationResult.failure("Помилка");
         if (!success.isSuccess() || !"Успіх".equals(success.getMessage())) throw new AssertionError("Невірний успішний контракт.");
         if (failure.isSuccess() || !"Помилка".equals(failure.getMessage())) throw new AssertionError("Невірний контракт помилки.");
-        assertFinalSuccessLines();
         assertHtmlFailureStopsSuccessOutput();
         System.out.println("Contract-тест CLI: успішно.");
-    }
-
-    private static void assertFinalSuccessLines() {
-        InMemoryRentalRepository repository = new InMemoryRentalRepository();
-        DemoData.initialize(repository);
-        FakePositionStorageService storage = new FakePositionStorageService();
-        String output = capture(() -> new DemoApplication(repository,
-                event -> new RentalRequest(event, storage), storage, new StaticHtmlGenerator(storage)).run());
-        String ending = "УСПІХ: Дані збережено у target/eventrental.db"
-                + System.lineSeparator()
-                + "УСПІХ: Вебсторінку створено: target/eventrental.html"
-                + System.lineSeparator();
-        if (!output.endsWith(ending)) throw new AssertionError("Фінальні рядки БД та HTML мають зберігати точний порядок.");
     }
 
     private static void assertHtmlFailureStopsSuccessOutput() {

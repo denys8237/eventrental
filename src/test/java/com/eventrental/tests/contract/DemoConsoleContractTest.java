@@ -68,6 +68,7 @@ public class DemoConsoleContractTest {
         }
         if (!foundRefusal) throw new AssertionError("Не виведено відмову недопустимого переходу.");
         assertSaveFailureIsPropagatedOnce();
+        com.eventrental.MainFailureContractTest.assertDatabaseOpenProvisionFailureIsSimplified();
         System.out.println("DemoConsoleContractTest: успішно.");
     }
 

@@ -3,6 +3,9 @@ classDiagram
 
     class Main {
         +main(String[]) void
+        ~closeConnection(Connection, boolean, int) int
+        ~reportDatabaseOpenFailure(ProvisionException) int
+        ~reportFailure(String) int
     }
     class DemoData {
         +initialize(InMemoryRentalRepository) void

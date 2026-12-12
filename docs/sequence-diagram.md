@@ -130,4 +130,11 @@ sequenceDiagram
     StaticHtmlGenerator-->>App: target/eventrental.html створено
     App-->>Main: сценарій завершено
     Main->>Connection: close() у finally
+    alt з'єднання закрито успішно
+        Main->>Main: УСПІХ: Дані збережено у target/eventrental.db
+        Main->>Main: УСПІХ: Вебсторінку створено: target/eventrental.html
+    else помилка закриття
+        Main->>Main: ВІДМОВА: Не вдалося закрити SQLite-з'єднання
+        Note over Main: фінальні рядки успіху не друкуються, код завершення ненульовий
+    end
 ```

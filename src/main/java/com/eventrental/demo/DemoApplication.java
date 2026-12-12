@@ -110,8 +110,6 @@ public class DemoApplication {
 
         if (htmlGenerator != null) {
             htmlGenerator.generate();
-            System.out.println("УСПІХ: Дані збережено у target/eventrental.db");
-            System.out.println("УСПІХ: Вебсторінку створено: target/eventrental.html");
         }
     }
 
