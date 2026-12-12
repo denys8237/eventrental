@@ -75,7 +75,7 @@ public class ConsoleApplication {
                     if (request != null) {
                         String equipmentId = input.readLine("ID обладнання: ");
                         int quantity = input.readInt("Кількість: ");
-                        System.out.println(organizer.addPosition(request, equipmentId, quantity).getMessage());
+                        printPositionOperation(organizer.addPosition(request, equipmentId, quantity));
                     }
                 }
                 case "0" -> back = true;
@@ -90,8 +90,20 @@ public class ConsoleApplication {
             if (equipmentId.isBlank()) break;
             int quantity = input.readInt("Кількість: ");
             OperationResult result = organizer.addPosition(request, equipmentId, quantity);
-            System.out.println(result.getMessage());
+            printPositionOperation(result);
         }
+    }
+
+    private void printPositionOperation(OperationResult result) {
+        String message = result.getMessage();
+        String saveFailure = "Не вдалося зберегти позицію заявки:";
+        String refusalPrefix = "ВІДМОВА: ";
+        if (!result.isSuccess() && message != null
+                && (message.startsWith(saveFailure) || message.startsWith(refusalPrefix + saveFailure))) {
+            System.out.println(message.startsWith(refusalPrefix) ? message : refusalPrefix + message);
+            return;
+        }
+        System.out.println(message);
     }
 
     private void managerMenu(RentalManager manager, DamageService damageService, RentalRequestService requestService) {

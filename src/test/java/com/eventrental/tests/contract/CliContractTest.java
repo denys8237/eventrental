@@ -2,15 +2,19 @@ package com.eventrental.tests;
 
 import com.eventrental.demo.DemoApplication;
 import com.eventrental.demo.DemoData;
+import com.eventrental.cli.ConsoleApplication;
 import com.eventrental.model.RentalRequest;
 import com.eventrental.repository.InMemoryRentalRepository;
 import com.eventrental.service.OperationResult;
 import com.eventrental.tests.support.FakePositionStorageService;
 import com.eventrental.web.StaticHtmlGenerator;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 
 /** Контрактні перевірки текстового формату результату CLI. */
 public class CliContractTest {
@@ -19,8 +23,40 @@ public class CliContractTest {
         OperationResult failure = OperationResult.failure("Помилка");
         if (!success.isSuccess() || !"Успіх".equals(success.getMessage())) throw new AssertionError("Невірний успішний контракт.");
         if (failure.isSuccess() || !"Помилка".equals(failure.getMessage())) throw new AssertionError("Невірний контракт помилки.");
+        assertPositionSaveFailureIsPrefixedOnce();
         assertHtmlFailureStopsSuccessOutput();
         System.out.println("Contract-тест CLI: успішно.");
+    }
+
+    private static void assertPositionSaveFailureIsPrefixedOnce() {
+        InMemoryRentalRepository repository = new InMemoryRentalRepository();
+        DemoData.initialize(repository);
+        FakePositionStorageService storage = new FakePositionStorageService();
+        storage.failNextSave("диск недоступний");
+        String input = String.join("\n", "1", "1", "Тестова подія", "Тестове місце",
+                LocalDate.now().plusDays(1).toString(), "INVALID", "1", "LIGHT", "2", "", "0", "0", "");
+        InputStream originalInput = System.in;
+        PrintStream originalOutput = System.out;
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        try (PrintStream captured = new PrintStream(output, true, StandardCharsets.UTF_8)) {
+            System.setIn(new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8)));
+            System.setOut(captured);
+            new ConsoleApplication(repository, event -> new RentalRequest(event, storage), storage).run();
+        } finally {
+            System.setIn(originalInput);
+            System.setOut(originalOutput);
+        }
+
+        String text = output.toString(StandardCharsets.UTF_8);
+        String saveFailure = "ВІДМОВА: Не вдалося зберегти позицію заявки: диск недоступний";
+        long matchingSaveFailures = text.split(java.util.regex.Pattern.quote(saveFailure), -1).length - 1;
+        if (matchingSaveFailures != 1 || text.contains("ВІДМОВА: ВІДМОВА:")) {
+            throw new AssertionError("CLI має вивести одну помилку збереження з одним префіксом ВІДМОВА:.");
+        }
+        if (!text.contains("Тип обладнання не знайдено.")
+                || text.contains("ВІДМОВА: Тип обладнання не знайдено.")) {
+            throw new AssertionError("Інше повідомлення CLI не має змінюватися.");
+        }
     }
 
     private static void assertHtmlFailureStopsSuccessOutput() {

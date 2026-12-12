@@ -243,3 +243,7 @@ Task: "T034 Integration-тест помилок читання та генера
 - [X] T050 Узгодити друк фінальних рядків успіху БД/HTML із закриттям спільного SQLite Connection: при помилці закриття не друкувати їх і завершувати процес ненульовим кодом per FR-019 (partial)
 - [X] T051 У `src/main/java/com/eventrental/Main.java` розгортати `ProvisionException` до початкової причини, щоб помилка відкриття БД друкувалася одним коротким українським рядком `ВІДМОВА: Не вдалося відкрити SQLite: <причина>` замість багаторядкового звіту Guice; додати перевірку в `src/test/java/com/eventrental/tests/contract/DemoConsoleContractTest.java` per FR-019 (partial)
 - [X] T052 У `src/main/java/com/eventrental/Main.java` не втрачати ненульовий код завершення: виклик `closeConnection` у `finally` перезаписує `exitCode = 1` нулем після помилки відкриття БД, збереження, читання або HTML; додати регресійну перевірку в `src/test/java/com/eventrental/MainFailureContractTest.java` per FR-019
+
+## Phase 8: Convergence
+
+- [X] T053 У `src/main/java/com/eventrental/cli/ConsoleApplication.java` виводити помилки збереження позиції у форматі `ВІДМОВА: Не вдалося зберегти позицію заявки: <коротка причина>`; додати контрактний тест CLI per FR-019 (partial)
