@@ -13,6 +13,11 @@ public class RentalRequestTest {
             throw new AssertionError("Минула дата повинна бути відхилена.");
         } catch (IllegalArgumentException expected) {
         }
+        try {
+            new RentalRequest(new Event("Сьогоднішній захід", "Київ", LocalDate.now()));
+            throw new AssertionError("Сьогоднішня дата має бути відхилена.");
+        } catch (IllegalArgumentException expected) {
+        }
         RentalRequest future = new RentalRequest(new Event("Майбутній захід", "Київ", LocalDate.now().plusDays(1)));
         if (future.getStatus() != RentalRequestStatus.NEW) throw new AssertionError("Нова demo-заявка має починатися з NEW.");
         if (future.getOrganizerName() == null || !"Організатор демо".equals(future.getOrganizerName())) {

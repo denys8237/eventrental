@@ -21,7 +21,9 @@ public class RentalRequest {
 
     public RentalRequest(Event event) {
         if (event == null) throw new IllegalArgumentException("Захід обов'язковий.");
-        if (event.getEventDate().isBefore(LocalDate.now())) throw new IllegalArgumentException("Дата заходу не може бути минулою.");
+        if (!event.getEventDate().isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Дата заходу має бути пізніше за сьогоднішню дату.");
+        }
         this.event = event;
         this.positions = new ArrayList<>();
         this.status = RentalRequestStatus.NEW;

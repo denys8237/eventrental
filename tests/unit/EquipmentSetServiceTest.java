@@ -39,6 +39,63 @@ public class EquipmentSetServiceTest {
         EquipmentSetService setService = new EquipmentSetService(repository, repository, availability);
         if (setService.formSet(request).isSuccess()) throw new AssertionError("Неповний комплект мав бути відхилений.");
         if (request.getPositions().isEmpty()) throw new AssertionError("Позиції не повинні губитися.");
+
+        assertDuplicatePositionsRejected();
+        assertDuplicateInventoryItemsRejected();
         System.out.println("EquipmentSetServiceTest: успішно.");
+    }
+
+    private static void assertDuplicatePositionsRejected() {
+        InMemoryRentalRepository repository = new InMemoryRentalRepository();
+        Equipment equipment = new Equipment("DUPLICATE", "Світлове обладнання", "Світло");
+        EquipmentItem first = new EquipmentItem("DUPLICATE-001");
+        EquipmentItem second = new EquipmentItem("DUPLICATE-002");
+        equipment.addItem(first);
+        equipment.addItem(second);
+        repository.addEquipment(equipment);
+
+        RentalRequest request = new RentalRequest(new Event("Дубльована заявка", "Київ", LocalDate.now().plusDays(1)));
+        request.addPosition(new RequestPosition(equipment, 1));
+        request.addPosition(new RequestPosition(equipment, 1));
+        repository.save(request);
+
+        OperationResult result = new EquipmentSetService(repository, repository,
+                new InMemoryAvailabilityService(repository)).formSet(request);
+        if (result.isSuccess() || !result.getMessage().contains("дубльован")) {
+            throw new AssertionError("Дубльовані позиції мають повертати зрозумілу відмову.");
+        }
+        assertUnchangedAfterRejectedSet(request, first, second);
+    }
+
+    private static void assertDuplicateInventoryItemsRejected() {
+        InMemoryRentalRepository repository = new InMemoryRentalRepository();
+        Equipment equipment = new Equipment("DUPLICATE-ITEM", "Світлове обладнання", "Світло");
+        EquipmentItem first = new EquipmentItem("SHARED-001");
+        EquipmentItem duplicateId = new EquipmentItem("SHARED-001");
+        equipment.addItem(first);
+        equipment.addItem(duplicateId);
+        repository.addEquipment(equipment);
+
+        RentalRequest request = new RentalRequest(new Event("Дубльована одиниця", "Київ", LocalDate.now().plusDays(1)));
+        request.addPosition(new RequestPosition(equipment, 2));
+        repository.save(request);
+
+        OperationResult result = new EquipmentSetService(repository, repository,
+                new InMemoryAvailabilityService(repository)).formSet(request);
+        if (result.isSuccess() || !result.getMessage().contains("дубльован")) {
+            throw new AssertionError("Дубльований ідентифікатор одиниці має повертати відмову.");
+        }
+        assertUnchangedAfterRejectedSet(request, first, duplicateId);
+    }
+
+    private static void assertUnchangedAfterRejectedSet(RentalRequest request, EquipmentItem... items) {
+        if (request.getStatus() != RentalRequestStatus.NEW || request.getEquipmentSet() != null) {
+            throw new AssertionError("Після відмови заявка має залишатися NEW без комплекту.");
+        }
+        for (EquipmentItem item : items) {
+            if (item.getStatus() != EquipmentItemStatus.AVAILABLE || item.getAssignedRequestId() != null) {
+                throw new AssertionError("Після відмови не повинно залишатися зарезервованих одиниць.");
+            }
+        }
     }
 }

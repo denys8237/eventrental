@@ -3,7 +3,9 @@ package com.eventrental.service;
 import com.eventrental.model.*;
 import com.eventrental.repository.*;
 import com.eventrental.state.EquipmentSetReadyState;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /** Формує комплект, виконує монтажні переходи повернення. */
 public class EquipmentSetService {
@@ -22,6 +24,20 @@ public class EquipmentSetService {
         if (request == null) return OperationResult.failure("Заявку не знайдено.");
         if (!request.getState().canFormEquipmentSet()) return OperationResult.failure("Комплект у поточному стані сформувати неможливо.");
         if (request.getPositions().isEmpty()) return OperationResult.failure("Заявка не містить позицій.");
+
+        Set<String> equipmentIds = new HashSet<>();
+        Set<String> itemIds = new HashSet<>();
+        for (RequestPosition position : request.getPositions()) {
+            Equipment equipment = position.getEquipment();
+            if (!equipmentIds.add(equipment.getId())) {
+                return OperationResult.failure("Заявка містить дубльовану позицію обладнання: " + equipment.getName());
+            }
+            for (EquipmentItem item : equipment.getItems()) {
+                if (item.getStatus() == EquipmentItemStatus.AVAILABLE && !itemIds.add(item.getItemId())) {
+                    return OperationResult.failure("Каталог містить дубльований ідентифікатор одиниці: " + item.getItemId());
+                }
+            }
+        }
 
         Map<String, Integer> availability = availabilityService.checkAvailability(request);
         for (RequestPosition position : request.getPositions()) {
