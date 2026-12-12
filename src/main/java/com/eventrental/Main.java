@@ -31,8 +31,9 @@ public class Main {
 
             InMemoryRentalRepository repository = new InMemoryRentalRepository();
             DemoData.initialize(repository);
-            new DemoApplication(repository, factory, storage, htmlGenerator).run();
-            runCompleted = true;
+            boolean demoCompleted = new DemoApplication(repository, factory, storage, htmlGenerator).run();
+            runCompleted = demoCompleted;
+            if (!demoCompleted) exitCode = 1;
         } catch (ProvisionException e) {
             exitCode = reportDatabaseOpenFailure(e);
         } catch (Exception e) {

@@ -27,7 +27,7 @@ classDiagram
         -RentalManager rentalManager
         -Installer installer
         +DemoApplication(InMemoryRentalRepository, RentalRequestFactory, PositionStorageService, StaticHtmlGenerator)
-        +run() void
+        +run() boolean
         -printOperation(OperationResult) void
     }
     class ConsoleApplication {

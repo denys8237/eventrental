@@ -19,7 +19,7 @@ public class DemoConsoleContractTest {
         DemoData.initialize(repository);
         PrintStream original = System.out;
         ByteArrayOutputStream output = new ByteArrayOutputStream();
-        try (PrintStream captured = new PrintStream(output, true, "UTF-8")) {
+        try (PrintStream captured = new PrintStream(output, true, java.nio.charset.StandardCharsets.UTF_8)) {
             System.setOut(captured);
             FakePositionStorageService storage = new FakePositionStorageService();
             new DemoApplication(repository, event -> new RentalRequest(event, storage), storage, null).run();
@@ -68,6 +68,7 @@ public class DemoConsoleContractTest {
         }
         if (!foundRefusal) throw new AssertionError("Не виведено відмову недопустимого переходу.");
         assertSaveFailureIsPropagatedOnce();
+        assertRequestCreationFailureStopsDemo();
         com.eventrental.MainFailureContractTest.assertDatabaseOpenProvisionFailureIsSimplified();
         System.out.println("DemoConsoleContractTest: успішно.");
     }
@@ -81,11 +82,12 @@ public class DemoConsoleContractTest {
         PrintStream original = System.out;
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         RuntimeException failure = null;
-        try (PrintStream captured = new PrintStream(output, true, "UTF-8")) {
+        try (PrintStream captured = new PrintStream(output, true, java.nio.charset.StandardCharsets.UTF_8)) {
             System.setOut(captured);
             try {
-                new DemoApplication(repository,
+                boolean completed = new DemoApplication(repository,
                         event -> new com.eventrental.model.RentalRequest(event, storage), storage, null).run();
+                if (completed) throw new AssertionError("Невдале збереження не має завершувати demo успішно.");
             } catch (RuntimeException e) {
                 failure = e;
             }
@@ -100,6 +102,32 @@ public class DemoConsoleContractTest {
         }
         if (output.toString(java.nio.charset.StandardCharsets.UTF_8).contains("ВІДМОВА:")) {
             throw new AssertionError("Demo не має друкувати відмову до єдиного обробника Main.");
+        }
+    }
+
+    private static void assertRequestCreationFailureStopsDemo() {
+        InMemoryRentalRepository repository = new InMemoryRentalRepository();
+        DemoData.initialize(repository);
+        FakePositionStorageService storage = new FakePositionStorageService();
+        PrintStream original = System.out;
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        boolean completed;
+        try (PrintStream captured = new PrintStream(output, true, java.nio.charset.StandardCharsets.UTF_8)) {
+            System.setOut(captured);
+            completed = new DemoApplication(repository,
+                    event -> { throw new RuntimeException("фабрика недоступна"); },
+                    storage, null).run();
+        } finally {
+            System.setOut(original);
+        }
+        String text = output.toString(java.nio.charset.StandardCharsets.UTF_8);
+        if (completed || text.lines().filter(line -> line.startsWith("ВІДМОВА:")).count() != 1
+                || !text.contains("ВІДМОВА: фабрика недоступна")) {
+            throw new AssertionError("Невдале створення заявки має перервати demo однією відмовою.");
+        }
+        if (text.contains("УСПІХ: Дані збережено у target/eventrental.db")
+                || text.contains("УСПІХ: Вебсторінку створено: target/eventrental.html")) {
+            throw new AssertionError("Невдале створення заявки не має друкувати фінальні рядки успіху.");
         }
     }
 }

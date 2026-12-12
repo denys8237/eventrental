@@ -35,7 +35,7 @@ sequenceDiagram
     EventRentalModule->>Connection: @Provides singleton Connection
     Guice-->>Main: Injector
     Main->>GuiceRentalRequestFactory: new GuiceRentalRequestFactory(injector)
-    Main->>App: run()
+    Main->>App: run(): boolean
     App->>PositionStorageService: prepareCurrentDataSet()
     PositionStorageService->>SQLitePositionStorageService: prepareCurrentDataSet()
     SQLitePositionStorageService->>Connection: CREATE TABLE IF NOT EXISTS, DELETE FROM request_positions

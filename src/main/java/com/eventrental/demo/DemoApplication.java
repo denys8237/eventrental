@@ -45,13 +45,15 @@ public class DemoApplication {
         installer = new Installer("INS-DEMO", "Монтажник", installationService, availabilityService);
     }
 
-    public void run() {
-        if (positionStorageService != null) positionStorageService.prepareCurrentDataSet();
+    public boolean run() {
+        if (positionStorageService != null) {
+            positionStorageService.prepareCurrentDataSet();
+        }
         System.out.println("=== 1. Заявка організатора ===");
         Event event = new Event("Демо захід", "Навчальна студія", LocalDate.now().plusDays(1));
         OperationResult created = organizer.createRequest(event);
         printOperation(created);
-        if (!created.isSuccess()) return;
+        if (!created.isSuccess()) return false;
 
         RentalRequest request = repository.findAll().stream()
                 .filter(value -> value.getEvent().equals(event))
@@ -75,7 +77,7 @@ public class DemoApplication {
 
         OperationResult setResult = rentalManager.formEquipmentSet(request);
         printOperation(setResult);
-        if (!setResult.isSuccess()) return;
+        if (!setResult.isSuccess()) return false;
         EquipmentSet set = request.getEquipmentSet();
         StringBuilder items = new StringBuilder();
         for (EquipmentItem item : set.getItems()) {
@@ -98,19 +100,30 @@ public class DemoApplication {
 
         System.out.println();
         System.out.println("=== 3. Монтаж і демонтаж монтажником ===");
-        printOperation(installer.startInstallation(request));
-        printOperation(installer.completeInstallation(request));
-        printOperation(installer.startDismantling(request));
+        OperationResult startInstallation = installer.startInstallation(request);
+        printOperation(startInstallation);
+        if (!startInstallation.isSuccess()) return false;
+        OperationResult completeInstallation = installer.completeInstallation(request);
+        printOperation(completeInstallation);
+        if (!completeInstallation.isSuccess()) return false;
+        OperationResult startDismantling = installer.startDismantling(request);
+        printOperation(startDismantling);
+        if (!startDismantling.isSuccess()) return false;
         System.out.println("УСПІХ: Поточний стан заявки: " + request.getStatus() + ".");
 
         System.out.println();
         System.out.println("=== 4. Фіксація пошкоджень після повернення ===");
-        printOperation(rentalManager.reportDamage(request, "LIGHT-002", "Подряпина корпусу"));
-        printOperation(rentalManager.completeReturnWithInspection(request, "LIGHT-001"));
+        OperationResult damage = rentalManager.reportDamage(request, "LIGHT-002", "Подряпина корпусу");
+        printOperation(damage);
+        if (!damage.isSuccess()) return false;
+        OperationResult returnResult = rentalManager.completeReturnWithInspection(request, "LIGHT-001");
+        printOperation(returnResult);
+        if (!returnResult.isSuccess()) return false;
 
         if (htmlGenerator != null) {
             htmlGenerator.generate();
         }
+        return true;
     }
 
     private void printOperation(OperationResult result) {

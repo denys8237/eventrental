@@ -247,3 +247,7 @@ Task: "T034 Integration-тест помилок читання та генера
 ## Phase 8: Convergence
 
 - [X] T053 У `src/main/java/com/eventrental/cli/ConsoleApplication.java` виводити помилки збереження позиції у форматі `ВІДМОВА: Не вдалося зберегти позицію заявки: <коротка причина>`; додати контрактний тест CLI per FR-019 (partial)
+
+## Phase 9: Convergence
+
+- [X] T054 Пов'язати успішне завершення `src/main/java/com/eventrental/Main.java` з повним успішним проходженням `DemoApplication.run()`: після невдалого створення заявки або комплектування не друкувати рядки успіху БД/HTML і завершуватися ненульовим кодом; додати регресійну контрактну перевірку per FR-019 (partial)
