@@ -17,6 +17,8 @@ import java.util.zip.ZipFile;
 public class DocumentationContractTest {
     private static final Pattern TYPE_DECLARATION =
             Pattern.compile("\\b(?:class|interface|enum)\\s+(\\w+)");
+    private static final Pattern DIAGRAM_CLASS =
+            Pattern.compile("^    class (\\w+) \\{", Pattern.MULTILINE);
     private static final Pattern PUBLIC_METHOD =
             Pattern.compile("^\\s*public\\s+(?:(?:static|final|abstract|synchronized)\\s+)*"
                     + "[\\w.$<>?, \\[\\]]+\\s+(\\w+)\\s*\\(", Pattern.MULTILINE);
@@ -32,13 +34,14 @@ public class DocumentationContractTest {
             String specification = read(Path.of("specs", "002-event-rental-prototype", "spec.md"));
 
             assertMermaidMirror(classDiagram, read(docs.resolve("class-diagram.md")), "class diagram");
+            assertClassesHaveMembers(classDiagram);
             assertMermaidMirror(sequence, read(docs.resolve("sequence-diagram.md")), "sequence diagram");
             assertMermaidMirror(state, read(docs.resolve("state-diagram.md")), "state diagram");
             assertPlantUmlMirror(useCase, read(docs.resolve("use-case-diagram.md")));
             assertTypesAndMethods(classDiagram, crcCards);
             assertUseCaseApiNames(useCase);
             assertSpecificationTraceability(specification);
-            assertWorkbookMatchesMarkdown(docs.resolve("crc.xlsx"), crcCards);
+            assertWorkbookMatchesMarkdown(docs.resolve("crc.xlsx"), crcCards, classDiagram);
             if (!state.contains("INSTALLATION_IN_PROGRESS --> AWAITING_INSPECTION: Installer.startDismantling")) {
                 throw new AssertionError("До AWAITING_INSPECTION має вести демонтаж.");
             }
@@ -64,6 +67,26 @@ public class DocumentationContractTest {
         String block = fencedBlock(markdown, "plantuml");
         if (!source.stripTrailing().equals(block.stripTrailing())) {
             throw new AssertionError("PlantUML-блок Markdown відрізняється від docs/usecase.puml.");
+        }
+    }
+
+    private static void assertClassesHaveMembers(String diagram) {
+        if (diagram.contains(";")) {
+            throw new AssertionError("Текст class.mmd не повинен містити крапок з комою.");
+        }
+        String[] lines = diagram.split("\\R");
+        Matcher classes = DIAGRAM_CLASS.matcher(diagram);
+        while (classes.find()) {
+            String name = classes.group(1);
+            int end = diagram.indexOf("\n    }", classes.end());
+            if (end < 0 || diagram.substring(classes.end(), end).isBlank()) {
+                throw new AssertionError("Клас " + name + " у docs/class.mmd не має атрибута або методу.");
+            }
+        }
+        for (String line : lines) {
+            if (line.matches("^    class \\w+$")) {
+                throw new AssertionError("Клас без тіла у docs/class.mmd: " + line.trim());
+            }
         }
     }
 
@@ -154,30 +177,46 @@ public class DocumentationContractTest {
         }
     }
 
-    private static void assertWorkbookMatchesMarkdown(Path workbookPath, String markdown) throws Exception {
-        List<String[]> expected = parseCards(markdown);
+    private static void assertWorkbookMatchesMarkdown(Path workbookPath, String markdown, String diagram) throws Exception {
+        List<String[]> expected = parseCards(markdown, diagram);
         try (ZipFile workbook = new ZipFile(workbookPath.toFile())) {
-            var sheetEntry = workbook.getEntry("xl/worksheets/sheet1.xml");
-            if (sheetEntry == null) throw new AssertionError("Аркуш CRC Cards відсутній у книзі.");
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             factory.setNamespaceAware(true);
             factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
             factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
             factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
-            try (InputStream stream = workbook.getInputStream(sheetEntry)) {
-                var document = factory.newDocumentBuilder().parse(stream);
-                NodeList rows = document.getElementsByTagNameNS("*", "row");
-                if (rows.getLength() != expected.size() + 1) {
-                    throw new AssertionError("Кількість CRC-карток у книзі не збігається з Markdown.");
+            var workbookEntry = workbook.getEntry("xl/workbook.xml");
+            if (workbookEntry == null) throw new AssertionError("Книга CRC не містить перелік аркушів.");
+            NodeList sheets;
+            try (InputStream stream = workbook.getInputStream(workbookEntry)) {
+                var workbookDocument = factory.newDocumentBuilder().parse(stream);
+                sheets = workbookDocument.getElementsByTagNameNS("*", "sheet");
+                if (sheets.getLength() != expected.size()) {
+                    throw new AssertionError("Кількість CRC-карток у книзі не збігається з кількістю класів.");
                 }
-                for (int row = 1; row < rows.getLength(); row++) {
-                    Element rowElement = (Element) rows.item(row);
-                    NodeList values = rowElement.getElementsByTagNameNS("*", "t");
-                    String[] actual = new String[3];
-                    for (int col = 0; col < 3; col++) actual[col] = values.item(col).getTextContent();
-                    String[] card = expected.get(row - 1);
-                    for (int col = 0; col < 3; col++) {
-                        if (!card[col].equals(actual[col])) {
+            }
+            for (int index = 0; index < expected.size(); index++) {
+                String[] card = expected.get(index);
+                Element sheet = (Element) sheets.item(index);
+                if (!card[0].equals(sheet.getAttribute("name"))) {
+                    throw new AssertionError("Назва аркуша CRC не збігається з назвою класу " + card[0] + ".");
+                }
+                var sheetEntry = workbook.getEntry("xl/worksheets/sheet" + (index + 1) + ".xml");
+                if (sheetEntry == null) throw new AssertionError("Аркуш CRC-картки " + card[0] + " відсутній.");
+                try (InputStream stream = workbook.getInputStream(sheetEntry)) {
+                    var document = factory.newDocumentBuilder().parse(stream);
+                    String[] actual = {
+                            cellText(document, "A1"),
+                            cellText(document, "A2"),
+                            cellText(document, "B2"),
+                            cellText(document, "A3"),
+                            cellText(document, "B3")
+                    };
+                    String[] expectedCard = {
+                            card[0], "Обов'язки класу", "З ким співпрацює", card[1], card[2]
+                    };
+                    for (int cell = 0; cell < expectedCard.length; cell++) {
+                        if (!expectedCard[cell].equals(actual[cell])) {
                             throw new AssertionError("CRC-картка " + card[0] + " відрізняється між Markdown і XLSX.");
                         }
                     }
@@ -186,14 +225,27 @@ public class DocumentationContractTest {
         }
     }
 
-    private static List<String[]> parseCards(String markdown) {
+    private static String cellText(org.w3c.dom.Document document, String reference) {
+        NodeList cells = document.getElementsByTagNameNS("*", "c");
+        for (int index = 0; index < cells.getLength(); index++) {
+            Element cell = (Element) cells.item(index);
+            if (reference.equals(cell.getAttribute("r"))) {
+                NodeList values = cell.getElementsByTagNameNS("*", "t");
+                return values.getLength() == 0 ? "" : values.item(0).getTextContent();
+            }
+        }
+        return "";
+    }
+
+    private static List<String[]> parseCards(String markdown, String diagram) {
         List<String[]> cards = new ArrayList<>();
         String[] lines = markdown.split("\\R");
         for (int i = 0; i < lines.length; i++) {
             if (!lines[i].startsWith("## ")) continue;
             String name = lines[i].substring(3);
             int row = i + 4;
-            if (row >= lines.length || !lines[row].startsWith("| ")) {
+            if (i + 2 >= lines.length || !lines[i + 2].equals("| Відповідальності | Співпрацює з |")
+                    || row >= lines.length || !lines[row].startsWith("| ")) {
                 throw new AssertionError("CRC-картка " + name + " має некоректну таблицю.");
             }
             String[] cells = lines[row].split("\\|");
@@ -201,7 +253,14 @@ public class DocumentationContractTest {
                     name, cells[1].trim().replace("`", ""), cells[2].trim().replace("`", "")
             });
         }
-        if (cards.size() != 40) throw new AssertionError("Очікувалося 40 CRC-карток, знайдено " + cards.size() + ".");
+        List<String> diagramClasses = new ArrayList<>();
+        Matcher declarations = DIAGRAM_CLASS.matcher(diagram);
+        while (declarations.find()) diagramClasses.add(declarations.group(1));
+        List<String> cardNames = cards.stream().map(card -> card[0]).toList();
+        if (cards.size() != diagramClasses.size() || !cardNames.containsAll(diagramClasses)
+                || !diagramClasses.containsAll(cardNames)) {
+            throw new AssertionError("Кількість або назви CRC-карток не збігаються з docs/class.mmd.");
+        }
         return cards;
     }
 

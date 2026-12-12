@@ -327,13 +327,72 @@ classDiagram
         +startDismantling(RentalRequest) void
         +completeReturn(RentalRequest) void
     }
-    class NewState
-    class EquipmentSetReadyState
+    class NewState {
+        +canFormEquipmentSet() boolean
+        +canStartInstallation() boolean
+        +canCompleteInstallation() boolean
+        +canStartDismantling() boolean
+        +canReportDamage() boolean
+        +canCompleteReturn() boolean
+        +formEquipmentSet(RentalRequest) void
+        +startInstallation(RentalRequest) void
+        +completeInstallation(RentalRequest) void
+        +startDismantling(RentalRequest) void
+        +completeReturn(RentalRequest) void
+    }
+    class EquipmentSetReadyState {
+        +canFormEquipmentSet() boolean
+        +canStartInstallation() boolean
+        +canCompleteInstallation() boolean
+        +canStartDismantling() boolean
+        +canReportDamage() boolean
+        +canCompleteReturn() boolean
+        +formEquipmentSet(RentalRequest) void
+        +startInstallation(RentalRequest) void
+        +completeInstallation(RentalRequest) void
+        +startDismantling(RentalRequest) void
+        +completeReturn(RentalRequest) void
+    }
     class InstallationState {
         -boolean installationCompleted
+        +canFormEquipmentSet() boolean
+        +canStartInstallation() boolean
+        +canCompleteInstallation() boolean
+        +canStartDismantling() boolean
+        +canReportDamage() boolean
+        +canCompleteReturn() boolean
+        +formEquipmentSet(RentalRequest) void
+        +startInstallation(RentalRequest) void
+        +completeInstallation(RentalRequest) void
+        +startDismantling(RentalRequest) void
+        +completeReturn(RentalRequest) void
     }
-    class AwaitingInspectionState
-    class CompletedState
+    class AwaitingInspectionState {
+        +canFormEquipmentSet() boolean
+        +canStartInstallation() boolean
+        +canCompleteInstallation() boolean
+        +canStartDismantling() boolean
+        +canReportDamage() boolean
+        +canCompleteReturn() boolean
+        +formEquipmentSet(RentalRequest) void
+        +startInstallation(RentalRequest) void
+        +completeInstallation(RentalRequest) void
+        +startDismantling(RentalRequest) void
+        +completeReturn(RentalRequest) void
+    }
+    class CompletedState {
+        +canFormEquipmentSet() boolean
+        +canStartInstallation() boolean
+        +canCompleteInstallation() boolean
+        +canStartDismantling() boolean
+        +canReportDamage() boolean
+        +canCompleteReturn() boolean
+        +formEquipmentSet(RentalRequest) void
+        +startInstallation(RentalRequest) void
+        +completeInstallation(RentalRequest) void
+        +startDismantling(RentalRequest) void
+        +completeReturn(RentalRequest) void
+    }
 
     Main ..> DemoData : initialize
     Main ..> DemoApplication : run
