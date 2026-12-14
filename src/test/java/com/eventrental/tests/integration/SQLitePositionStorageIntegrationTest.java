@@ -6,6 +6,7 @@ import com.eventrental.model.RentalRequest;
 import com.eventrental.model.RequestPosition;
 import com.eventrental.persistence.SQLitePositionStorageService;
 import com.eventrental.service.PositionStorageException;
+import com.eventrental.service.RequestPositionRow;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,15 +37,27 @@ public class SQLitePositionStorageIntegrationTest {
 
                 storage.prepareCurrentDataSet();
                 RentalRequest current = request(storage, "Поточний захід");
-                current.addPosition(new RequestPosition(new Equipment("LIGHT", "Світло", "Освітлення"), 2));
-                List<?> currentRows = storage.readPositions();
-                if (currentRows.size() != 1) throw new AssertionError("Підготовка набору має очистити старі позиції.");
+                List<RequestPositionRow> beforeRows = storage.readPositions();
+                current.addPosition(new RequestPosition(new Equipment("LIGHT2", "Світло 2", "Освітлення"), 2));
+                List<RequestPositionRow> currentRows = storage.readPositions();
+                if (currentRows.size() != beforeRows.size() + 1) {
+                    throw new AssertionError("Підготовка набору не має очищувати раніше збережені позиції.");
+                }
 
                 try {
-                    current.addPosition(new RequestPosition(new Equipment("LIGHT", "Інше світло", "Освітлення"), 1));
-                    throw new AssertionError("Складений первинний ключ має відхилити повторну позицію.");
+                    storage.updatePosition("LIGHT", new RequestPosition(
+                            new Equipment("LIGHT", "Оновлене світло", "Освітлення"), 3));
+                    if (!storage.readPositions().stream()
+                            .anyMatch(row -> "Оновлене світло".equals(row.equipmentName()))) {
+                        throw new AssertionError("Виправлення за equipmentCode має змінювати рядок.");
+                    }
+                    storage.deletePosition("LIGHT");
+                    if (storage.readPositions().stream()
+                            .anyMatch(row -> "LIGHT".equals(row.equipmentCode()))) {
+                        throw new AssertionError("Видалення за equipmentCode має видаляти рядок.");
+                    }
                 } catch (PositionStorageException expected) {
-                    if (storage.readPositions().size() != 1) throw new AssertionError("Дубльований INSERT змінив набір.");
+                    throw new AssertionError("CRUD за equipmentCode не має давати відмову сховища.", expected);
                 }
 
                 assertConstraint(connection, 0);

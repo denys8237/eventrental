@@ -1,0 +1,55 @@
+@startuml
+left to right direction
+
+actor "Користувач" as User
+database "SQLite target/eventrental.db" as SQLiteDatabase
+
+package "view" as ViewPackage {
+  [index.html, script.js, style.css] as WebPage
+  [EventRentalWebView] as RentalWebView
+  [EventRentalWebResponse] as RentalWebResponse
+}
+
+package "controller" as ControllerPackage {
+  [EventRentalController] as RentalController
+}
+
+package "model" as ModelPackage {
+  [RentalRequest] as RentalRequest
+  [RequestPosition] as RequestPosition
+  [RentalRequestResult] as RentalRequestResult
+  interface PositionStorageService
+  [Класи предметної області, ролі, стани й сервіси] as DomainComponents
+}
+
+package "infrastructure" as InfrastructurePackage {
+  [Main] as Main
+  [EventRentalModule] as EventRentalModule
+  [GuiceRentalRequestFactory] as GuiceRentalRequestFactory
+  [SQLitePositionStorageService] as SQLitePositionStorageService
+  interface EventRentalWebServer
+  node "Вебсервер Javalin :8080" as JavalinNode {
+    [JavalinEventRentalWebServer] as JavalinEventRentalWebServer
+  }
+}
+
+User --> WebPage
+WebPage --> JavalinEventRentalWebServer : HTTP/JSON: GET, POST, PUT, DELETE
+JavalinEventRentalWebServer --> RentalController
+RentalController --> RentalRequest
+RentalController --> RentalWebView
+RentalWebView --> RentalWebResponse
+RentalWebView --> RentalRequestResult
+RentalRequest --> RequestPosition : композиція
+RentalRequest ..> PositionStorageService : використовує
+SQLitePositionStorageService ..|> PositionStorageService
+SQLitePositionStorageService --> SQLiteDatabase : SQL
+Main ..> EventRentalWebServer : використовує
+JavalinEventRentalWebServer ..|> EventRentalWebServer
+Main --> GuiceRentalRequestFactory
+Main --> EventRentalModule
+Main --> RentalController
+EventRentalModule ..> PositionStorageService : прив'язує до SQLitePositionStorageService
+EventRentalModule ..> EventRentalWebServer : прив'язує до JavalinEventRentalWebServer
+
+@enduml

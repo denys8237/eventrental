@@ -19,7 +19,15 @@ public class RequestPositionTest {
         }
         RequestPosition light = new RequestPosition(new Equipment("LIGHT", "Світло", "Світло"), 2);
         if (!"LIGHT".equals(light.getEquipment().getId()) || light.getRequestedQuantity() != 2) {
-            throw new AssertionError("Позиця demo має містити LIGHT = 2.");
+            throw new AssertionError("Позиція має містити LIGHT = 2.");
+        }
+        RequestPosition malformed = RequestPosition.fromRequestValues(
+                null, "", "не число", "НЕВІДОМИЙ");
+        if (malformed == null || malformed.getRequestEquipmentCode() != null
+                || !"".equals(malformed.getRequestEquipmentName())
+                || !"не число".equals(malformed.getRequestQuantity())
+                || !"НЕВІДОМИЙ".equals(malformed.getRequestAvailabilityStatus())) {
+            throw new AssertionError("Фабрика має зберегти необроблені значення без перевірки.");
         }
         FakePositionStorageService storage = new FakePositionStorageService();
         RentalRequest request = new RentalRequest(

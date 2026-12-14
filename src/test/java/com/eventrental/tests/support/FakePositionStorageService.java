@@ -14,10 +14,12 @@ public class FakePositionStorageService implements PositionStorageService {
     private final List<RequestPositionRow> rows = new ArrayList<>();
     private RuntimeException saveFailure;
     private RuntimeException readFailure;
+    private RuntimeException updateFailure;
+    private RuntimeException deleteFailure;
 
     @Override
     public void prepareCurrentDataSet() {
-        rows.clear();
+        // Підготовка не очищає збережені рядки.
     }
 
     @Override
@@ -39,11 +41,53 @@ public class FakePositionStorageService implements PositionStorageService {
         return List.copyOf(rows);
     }
 
+    @Override
+    public void updatePosition(String equipmentCode, RequestPosition position) {
+        if (updateFailure != null) {
+            RuntimeException failure = updateFailure;
+            updateFailure = null;
+            throw failure;
+        }
+        for (int i = 0; i < rows.size(); i++) {
+            RequestPositionRow row = rows.get(i);
+            if (equipmentCode.equals(row.equipmentCode())) {
+                rows.set(i, new RequestPositionRow(row.rentalRequestId(), equipmentCode,
+                        position.getEquipment().getName(), position.getRequestedQuantity(),
+                        position.getAvailabilityStatus().name()));
+                return;
+            }
+        }
+        throw new PositionStorageException("Позицію не знайдено.", new IllegalStateException());
+    }
+
+    @Override
+    public void deletePosition(String equipmentCode) {
+        if (deleteFailure != null) {
+            RuntimeException failure = deleteFailure;
+            deleteFailure = null;
+            throw failure;
+        }
+        boolean removed = rows.removeIf(row -> equipmentCode.equals(row.equipmentCode()));
+        if (!removed) throw new PositionStorageException("Позицію не знайдено.", new IllegalStateException());
+    }
+
     public void failNextSave(String message) {
         saveFailure = new PositionStorageException(message, new IllegalStateException(message));
     }
 
     public void failReads(String message) {
+        readFailure = new PositionStorageException(message, new IllegalStateException(message));
+    }
+
+    public void failReadsUnexpectedly(String message) {
         readFailure = new IllegalStateException(message);
+    }
+
+    public void failNextUpdate(String message) {
+        updateFailure = new PositionStorageException(message, new IllegalStateException(message));
+    }
+
+    public void failNextDelete(String message) {
+        deleteFailure = new PositionStorageException(message, new IllegalStateException(message));
     }
 }

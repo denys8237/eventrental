@@ -18,10 +18,10 @@
 
 **Purpose**: Додати вебзалежності та базову структуру проєкту.
 
-- [ ] T001 Зафіксувати залежності Javalin 6.7.0, jackson-databind 2.23.1 і slf4j-simple 2.0.20 у pom.xml.
-- [ ] T002 Створити структуру пакетів контролера, вигляду, вебадаптера й статичних ресурсів у src/main/java/com/eventrental та src/main/resources/public/.
-- [ ] T003 Створити базові пакети тестів контролера, вигляду, інтеграції та паралелізму у src/test/java/com/eventrental/tests/.
-- [ ] T004 Видалити застарілі консольні й демонстраційні точки входу: src/main/java/com/eventrental/cli/ConsoleApplication.java, src/main/java/com/eventrental/cli/ConsoleInput.java, src/main/java/com/eventrental/demo/DemoApplication.java, src/main/java/com/eventrental/demo/DemoData.java та src/main/java/com/eventrental/web/StaticHtmlGenerator.java.
+- [X] T001 Зафіксувати залежності Javalin 6.7.0, jackson-databind 2.23.1 і slf4j-simple 2.0.20 у pom.xml.
+- [X] T002 Створити структуру пакетів контролера, вигляду, вебадаптера й статичних ресурсів у src/main/java/com/eventrental та src/main/resources/public/.
+- [X] T003 Створити базові пакети тестів контролера, вигляду, інтеграції та паралелізму у src/test/java/com/eventrental/tests/.
+- [X] T004 Видалити застарілі консольні й демонстраційні точки входу: src/main/java/com/eventrental/cli/ConsoleApplication.java, src/main/java/com/eventrental/cli/ConsoleInput.java, src/main/java/com/eventrental/demo/DemoApplication.java, src/main/java/com/eventrental/demo/DemoData.java та src/main/java/com/eventrental/web/StaticHtmlGenerator.java.
 
 ---
 
@@ -31,14 +31,14 @@
 
 **⚠️ CRITICAL**: Жодна користувацька історія не починається до завершення цієї фази.
 
-- [ ] T005 Розширити src/main/java/com/eventrental/service/PositionStorageService.java методами readPositions(), savePosition(), updatePosition(String equipmentCode, RequestPosition position) і deletePosition(String equipmentCode).
-- [ ] T006 Замінити prepareCurrentDataSet у src/main/java/com/eventrental/persistence/SQLitePositionStorageService.java підготовкою таблиці лише через CREATE TABLE IF NOT EXISTS та додати CRUD для всіх рядків за equipmentCode.
-- [ ] T007 Додати безвинятковий фабричний спосіб створення RequestPosition зі необроблених значень запиту в src/main/java/com/eventrental/model/RequestPosition.java, зберігши чинні перевіряючі конструктори.
-- [ ] T008 Створити src/main/java/com/eventrental/model/RentalRequestResult.java з видами SUCCESS, VALIDATION_FAILURE, NOT_FOUND, STATE_CHANGE_FORBIDDEN і STORAGE_FAILURE та українським поясненням.
-- [ ] T009 Додати до src/main/java/com/eventrental/model/RentalRequest.java синхронізоване читання, безпечне додавання, виправлення й видалення колекції після успішного запису в сховище.
-- [ ] T010 Реалізувати перевірки R6 → R1/R2/R3/R4 або R6 → R7 або R6 → R7 → R1/R2/R3/R5 у src/main/java/com/eventrental/model/RentalRequest.java у типовому доменному результаті.
-- [ ] T011 Забезпечити читання всієї таблиці та пошук/зміну/видалення за equipmentCode незалежно від rental_request_id у src/main/java/com/eventrental/persistence/SQLitePositionStorageService.java.
-- [ ] T012 Додати прив'язки нових інтерфейсів та Singleton Connection, PositionStorageService і вебсервера у src/main/java/com/eventrental/di/EventRentalModule.java.
+- [X] T005 Розширити src/main/java/com/eventrental/service/PositionStorageService.java методами readPositions(), savePosition(), updatePosition(String equipmentCode, RequestPosition position) і deletePosition(String equipmentCode).
+- [X] T006 Замінити prepareCurrentDataSet у src/main/java/com/eventrental/persistence/SQLitePositionStorageService.java підготовкою таблиці лише через CREATE TABLE IF NOT EXISTS та додати CRUD для всіх рядків за equipmentCode.
+- [X] T007 Додати безвинятковий фабричний спосіб створення RequestPosition зі необроблених значень запиту в src/main/java/com/eventrental/model/RequestPosition.java, зберігши чинні перевіряючі конструктори.
+- [X] T008 Створити src/main/java/com/eventrental/model/RentalRequestResult.java з типізованими різними успіхами додавання, виправлення й видалення, відмовами та конкретними українськими поясненнями.
+- [X] T009 Додати до src/main/java/com/eventrental/model/RentalRequest.java синхронізоване читання, безпечне додавання, виправлення й видалення колекції після успішного запису в сховище.
+- [X] T010 Реалізувати в src/main/java/com/eventrental/model/RentalRequest.java перевірки R6 → R1/R2/R3/R4 для POST, R6 → R7 для DELETE і R6 → R7 → R1/R2/R3/R5 для PUT, без мутації після відмови.
+- [X] T011 Забезпечити читання всієї таблиці та пошук/зміну/видалення за equipmentCode незалежно від rental_request_id і PositionStorageException у всіх методах SQLitePositionStorageService.
+- [X] T012 Додати прив'язки Singleton Connection, PositionStorageService і вебсервера у src/main/java/com/eventrental/di/EventRentalModule.java.
 
 **Checkpoint**: Спільна основа готова; історії користувача можуть реалізуватися паралельно.
 
@@ -52,18 +52,18 @@
 
 ### Tests for User Story 1
 
-- [ ] T013 [P] [US1] Додати перевірки контролера читання у src/test/java/com/eventrental/tests/contract/EventRentalControllerTest.java.
-- [ ] T014 [P] [US1] Додати перевірки вигляду читання та помилки сховища у src/test/java/com/eventrental/tests/unit/EventRentalWebViewTest.java.
-- [ ] T015 [P] [US1] Додати HTTP/JSON перевірку GET /api/EventRental у src/test/java/com/eventrental/tests/integration/JavalinEventRentalWebServerIntegrationTest.java.
+- [X] T013 [P] [US1] Додати перевірки контролера читання у src/test/java/com/eventrental/tests/contract/EventRentalControllerTest.java.
+- [X] T014 [P] [US1] Додати перевірки вигляду читання та помилки сховища у src/test/java/com/eventrental/tests/unit/EventRentalWebViewTest.java.
+- [X] T015 [P] [US1] Додати HTTP/JSON перевірку GET /api/EventRental у src/test/java/com/eventrental/tests/integration/JavalinEventRentalWebServerIntegrationTest.java.
 
 ### Implementation for User Story 1
 
-- [ ] T016 [P] [US1] Створити src/main/java/com/eventrental/view/EventRentalWebResponse.java з кодом стану та даними JSON без Javalin/Jackson типів.
-- [ ] T017 [P] [US1] Створити src/main/java/com/eventrental/view/EventRentalWebView.java для перетворення SUCCESS читання й STORAGE_FAILURE на HTTP 200/500 та контракти JSON.
-- [ ] T018 [US1] Додати метод читання до src/main/java/com/eventrental/controller/EventRentalController.java й передати його доменний результат вигляду.
-- [ ] T019 [P] [US1] Створити src/main/resources/public/index.html із таблицею позицій, порожнім станом і місцем для українських повідомлень.
-- [ ] T020 [P] [US1] Створити src/main/resources/public/style.css за стилем «Мінімалістичний», тільки без CSS-/JavaScript-бібліотек.
-- [ ] T021 [US1] Додати читання GET /api/EventRental і віддачу статичних ресурсів у src/main/java/com/eventrental/web/JavalinEventRentalWebServer.java.
+- [X] T016 [P] [US1] Створити src/main/java/com/eventrental/view/EventRentalWebResponse.java з кодом стану та даними JSON без Javalin/Jackson типів.
+- [X] T017 [P] [US1] Створити src/main/java/com/eventrental/view/EventRentalWebView.java для перетворення типізованих результатів на HTTP-відповіді без порівняння текстів повідомлень.
+- [X] T018 [US1] Реалізувати MVC-контракт у src/main/java/com/eventrental/controller/EventRentalController.java: лише RentalRequest і EventRentalWebView; читання позицій через модель.
+- [X] T019 [P] [US1] Створити src/main/resources/public/index.html із таблицею позицій, точним порожнім станом і місцем для українських повідомлень.
+- [X] T020 [P] [US1] Створити src/main/resources/public/style.css за стилем «Мінімалістичний», тільки без CSS-/JavaScript-бібліотек.
+- [X] T021 [US1] Реалізувати GET та статичні ресурси через контракт запуску/зупинки у src/main/java/com/eventrental/web/JavalinEventRentalWebServer.java.
 
 **Checkpoint**: Користувацька історія 1 повністю працює самостійно на порту 8080.
 
@@ -77,17 +77,17 @@
 
 ### Tests for User Story 2
 
-- [ ] T022 [P] [US2] Додати перевірки R1-R4, стану заявки й збереження додавання у src/test/java/com/eventrental/tests/unit/RentalRequestTest.java.
-- [ ] T023 [P] [US2] Додати перевірки розбору тіла й передавання необроблених значень у src/test/java/com/eventrental/tests/contract/EventRentalControllerTest.java.
-- [ ] T024 [P] [US2] Додати HTTP/JSON перевірки POST /api/EventRental у src/test/java/com/eventrental/tests/integration/JavalinEventRentalWebServerIntegrationTest.java.
+- [X] T022 [P] [US2] Додати перевірки порядку R1-R4, стану заявки, збереження додавання й незмінності даних після відмови у src/test/java/com/eventrental/tests/unit/RentalRequestTest.java.
+- [X] T023 [P] [US2] Додати перевірки передачі необроблених значень у src/test/java/com/eventrental/tests/contract/EventRentalControllerTest.java.
+- [X] T024 [P] [US2] Додати HTTP/JSON перевірки POST і неправильного JSON у src/test/java/com/eventrental/tests/integration/JavalinEventRentalWebServerIntegrationTest.java.
 
 ### Implementation for User Story 2
 
-- [ ] T025 [P] [US2] Додати метод POST-моделі до src/main/java/com/eventrental/model/RentalRequest.java для перевірок R6 → R1, R2, R3 → R4 та атомарного запису.
-- [ ] T026 [US2] Додати у src/main/java/com/eventrental/controller/EventRentalController.java створення позиції без предметних перевірок і передачу значень моделі.
-- [ ] T027 [US2] Додати у src/main/java/com/eventrental/view/EventRentalWebView.java відображення POST на HTTP 201/400/409/500 та `{"message":"..."}`.
-- [ ] T028 [US2] Додати маршрут POST /api/EventRental до src/main/java/com/eventrental/web/JavalinEventRentalWebServer.java з відмовою для неправильного або не об'єктного JSON.
-- [ ] T029 [P] [US2] Додати форму додавання та надсилання POST у src/main/resources/public/index.html і src/main/resources/public/script.js.
+- [X] T025 [P] [US2] Додати метод POST-моделі до src/main/java/com/eventrental/model/RentalRequest.java для перевірок R6 → R1 → R2 → R3 → R4 та атомарного запису.
+- [X] T026 [US2] Додати у src/main/java/com/eventrental/controller/EventRentalController.java створення RequestPosition без предметних перевірок і передачу моделі.
+- [X] T027 [US2] Додати у src/main/java/com/eventrental/view/EventRentalWebView.java відображення POST на HTTP 201/400/409/500 без порівняння текстів.
+- [X] T028 [US2] Додати маршрут POST до src/main/java/com/eventrental/web/JavalinEventRentalWebServer.java зі спільним розбором запиту та 400 для неправильного/необ'єктного JSON.
+- [X] T029 [P] [US2] Додати форму додавання та надсилання POST у src/main/resources/public/index.html і src/main/resources/public/script.js без клієнтської валідації.
 
 **Checkpoint**: Користувацька історія 2 повністю працює самостійно та повертає всі визначені коди.
 
@@ -101,20 +101,20 @@
 
 ### Tests for User Story 3
 
-- [ ] T030 [P] [US3] Додати перевірки R5, R7 і змін колекції у src/test/java/com/eventrental/tests/unit/RentalRequestTest.java.
-- [ ] T031 [P] [US3] Додати перевірку передачі коду шляху й необов'язкового коду тіла у src/test/java/com/eventrental/tests/contract/EventRentalControllerTest.java.
-- [ ] T032 [P] [US3] Додати HTTP/JSON перевірки PUT і DELETE у src/test/java/com/eventrental/tests/integration/JavalinEventRentalWebServerIntegrationTest.java.
-- [ ] T033 [P] [US3] Додати перевірку атомарності перевірки R4 і запису у src/test/java/com/eventrental/tests/integration/RentalRequestConcurrencyTest.java.
+- [X] T030 [P] [US3] Додати перевірки порядку R5, R7, незмінності колекції після відмови й змін колекції у src/test/java/com/eventrental/tests/unit/RentalRequestTest.java.
+- [X] T031 [P] [US3] Додати перевірку передачі RequestPosition, коду шляху й необов'язкового коду тіла у src/test/java/com/eventrental/tests/contract/EventRentalControllerTest.java.
+- [X] T032 [P] [US3] Додати HTTP/JSON перевірки PUT/DELETE, статусів, malformed JSON і закодованих URL у src/test/java/com/eventrental/tests/integration/JavalinEventRentalWebServerIntegrationTest.java.
+- [X] T033 [P] [US3] Додати перевірку атомарності перевірки R4 і запису у src/test/java/com/eventrental/tests/integration/RentalRequestConcurrencyTest.java.
 
 ### Implementation for User Story 3
 
-- [ ] T034 [US3] Додати синхронізовані методи виправлення й видалення до src/main/java/com/eventrental/model/RentalRequest.java із перевірками R6 → R7 → R1/R2/R3/R5 та R6 → R7.
-- [ ] T035 [US3] Додати в src/main/java/com/eventrental/controller/EventRentalController.java обробку коду шляху та необов'язкового коду тіла PUT.
-- [ ] T036 [US3] Додати у src/main/java/com/eventrental/view/EventRentalWebView.java відображення PUT/DELETE на HTTP 200/400/404/409/500.
-- [ ] T037 [US3] Додати маршрути PUT /api/EventRental/{equipmentCode} та DELETE /api/EventRental/{equipmentCode} у src/main/java/com/eventrental/web/JavalinEventRentalWebServer.java.
-- [ ] T038 [US3] Реалізувати режим виправлення, блокування equipmentCode, кнопку скасування та DELETE у src/main/resources/public/script.js.
-- [ ] T039 [US3] Кодувати equipmentCode через encodeURIComponent і показувати дані сервера як textContent у src/main/resources/public/script.js.
-- [ ] T040 [US3] Очистити й повернути форму в режим додавання після успіху або лишити введені значення після відмови у src/main/resources/public/script.js.
+- [X] T034 [US3] Додати синхронізовані методи виправлення й видалення з RequestPosition до src/main/java/com/eventrental/model/RentalRequest.java із перевірками R6 → R7 → R1 → R2 → R3 → R5 та R6 → R7.
+- [X] T035 [US3] Додати в src/main/java/com/eventrental/controller/EventRentalController.java створення RequestPosition й передачу коду шляху та позиції моделі.
+- [X] T036 [US3] Додати у src/main/java/com/eventrental/view/EventRentalWebView.java відображення типізованих результатів PUT/DELETE на HTTP 200/400/404/409/500.
+- [X] T037 [US3] Додати маршрути PUT/DELETE і спільне розбирання JSON до src/main/java/com/eventrental/web/JavalinEventRentalWebServer.java.
+- [X] T038 [US3] Реалізувати режим виправлення, кнопку скасування та DELETE у src/main/resources/public/script.js.
+- [X] T039 [US3] Кодувати equipmentCode через encodeURIComponent і показувати дані сервера як textContent у src/main/resources/public/script.js.
+- [X] T040 [US3] Реалізувати повідомлення про успіх/відмову й очищення/режим форми у src/main/resources/public/script.js без перевірки введених даних.
 
 **Checkpoint**: Повний CRUD для позицій заявок працює в вебінтерфейсі та перевіряється незалежно.
 
@@ -124,19 +124,19 @@
 
 **Purpose**: Завершити видалення старого коду, документацію, запуск і перевірки всіх історій.
 
-- [ ] T041 Видалити пов'язані консольні й генераторні тестові класи та методи з src/test/java/com/eventrental/.
-- [ ] T042 Оновити src/test/java/com/eventrental/tests/EventRentalTestRunner.java для запуску нових контролерних, виглядових, HTTP та конкурентості сценаріїв без JUnit/Surefire.
-- [ ] T043 Реєструвати RentalRequest як не-Singleton й отримувати його з Guice для Main у src/main/java/com/eventrental/Main.java.
-- [ ] T044 Створити контролер і вигляд, отримати вебсервер з Injector та запускати порт 8080 у src/main/java/com/eventrental/Main.java.
-- [ ] T045 Додати точне повідомлення успішного запуску та українське повідомлення й код завершення 1 для зайнятого порту у src/main/java/com/eventrental/Main.java.
-- [ ] T046 Додати обробник завершення для зупинки вебсервера перед закриттям singleton SQLite-з'єднання у src/main/java/com/eventrental/Main.java.
-- [ ] T047 Оновити README.md командами Maven, адресою, маршрутами MVC, правилами перевірки та стилем «Мінімалістичний».
-- [ ] T048 Оновити узгоджені UML-діаграми MVC у docs/class.mmd, docs/sequence.mmd і docs/component.puml.
-- [ ] T049 Додати перевірку команди запуску й точного рядка консолі у src/test/java/com/eventrental/MainFailureContractTest.java.
-- [ ] T050 Додати перевірку віддалення cli/demo/StaticHtmlGenerator та узгодженості README/діаграм у src/test/java/com/eventrental/tests/contract/DocumentationContractTest.java.
-- [ ] T051 Запустити mvn compile exec:java за відсутніх сховищ та перевірити створення target/eventrental.db і порожню/наповнену таблицю.
-- [ ] T052 Запустити mvn test-compile exec:java -Dexec.mainClass=com.eventrental.tests.EventRentalTestRunner -Dexec.classpathScope=test і усунути всі помилки.
-- [ ] T053 Перезапустити mvn compile exec:java і перевірити збереження раніше записаних позицій у target/eventrental.db відповідно до quickstart.md.
+- [X] T041 Видалити пов'язані консольні й генераторні тестові класи та методи з src/test/java/com/eventrental/.
+- [X] T042 Оновити src/test/java/com/eventrental/tests/EventRentalTestRunner.java для нових MVC/HTTP сценаріїв і повернути предметні та інтеграційні тести.
+- [X] T043 Отримувати RentalRequest через GuiceRentalRequestFactory з Injector; лишити в модулі лише зв'язки Connection, PositionStorageService і вебсервера.
+- [X] T044 Створити Event, RentalRequest, вигляд і контролер та запускати інжектований сервер на порті 8080 у src/main/java/com/eventrental/Main.java.
+- [X] T045 Розпізнавати зайнятий порт за типом винятку, показувати українську помилку SQLite й завершувати з кодом 1 у src/main/java/com/eventrental/Main.java.
+- [X] T046 Додати обробник завершення, що зупиняє вебсервер і закриває SQLite навіть під час старту; прибрати невживаний closeConnection.
+- [X] T047 Оновити README.md описом MVC/інфраструктури, HTTP-кодами порушень правил, командами Maven і зупинкою Ctrl+C.
+- [X] T048 Оновити узгоджені UML/Mermaid/PlantUML-діаграми та CRC-картки відповідно до MVC у docs/.
+- [X] T049 Додати перевірку помилок запуску у src/test/java/com/eventrental/MainFailureContractTest.java.
+- [X] T050 Зберегти змістовні контракти типів/методів, дзеркал, CRC і групування у src/test/java/com/eventrental/tests/contract/DocumentationContractTest.java.
+- [X] T051 Перевірити початковий стан і синхронізацію колекції з БД без використання постійної тестової бази.
+- [X] T052 Запустити mvn test-compile exec:java -Dexec.mainClass=com.eventrental.tests.EventRentalTestRunner -Dexec.classpathScope=test і усунути всі помилки.
+- [X] T053 Перевірити повний шлях вебсторінка → модель → база даних і завершення процесів без зайнятого порту 8080.
 
 ---
 

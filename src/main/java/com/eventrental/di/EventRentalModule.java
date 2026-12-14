@@ -2,6 +2,8 @@ package com.eventrental.di;
 
 import com.eventrental.persistence.SQLitePositionStorageService;
 import com.eventrental.service.PositionStorageService;
+import com.eventrental.web.EventRentalWebServer;
+import com.eventrental.web.JavalinEventRentalWebServer;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
@@ -15,6 +17,7 @@ public class EventRentalModule extends AbstractModule {
     @Override
     protected void configure() {
         bind(PositionStorageService.class).to(SQLitePositionStorageService.class).in(Singleton.class);
+        bind(EventRentalWebServer.class).to(JavalinEventRentalWebServer.class).in(Singleton.class);
     }
 
     @Provides
@@ -23,7 +26,7 @@ public class EventRentalModule extends AbstractModule {
         try {
             return DriverManager.getConnection("jdbc:sqlite:target/eventrental.db");
         } catch (SQLException e) {
-            throw new RuntimeException("Не вдалося відкрити SQLite: " + e.getMessage(), e);
+            throw new RuntimeException("Не вдалося відкрити базу даних SQLite.", e);
         }
     }
 }

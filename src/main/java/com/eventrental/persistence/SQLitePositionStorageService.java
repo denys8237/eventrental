@@ -44,9 +44,8 @@ public class SQLitePositionStorageService implements PositionStorageService {
                     "CHECK (requested_quantity > 0), " +
                     "CHECK (availability_status IN ('AVAILABLE','PARTIALLY_AVAILABLE','UNAVAILABLE'))" +
                     ")");
-            statement.executeUpdate("DELETE FROM request_positions");
         } catch (SQLException e) {
-            throw new RuntimeException("Помилка підготовки SQLite: " + e.getMessage(), e);
+            throw new PositionStorageException("Не вдалося підготувати сховище SQLite.", e);
         }
     }
 
@@ -70,7 +69,7 @@ public class SQLitePositionStorageService implements PositionStorageService {
     @Override
     public List<RequestPositionRow> readPositions() {
         String sql = "SELECT rental_request_id,equipment_code,equipment_name,requested_quantity,availability_status " +
-                "FROM request_positions ORDER BY rental_request_id,equipment_code";
+                "FROM request_positions ORDER BY equipment_code";
         List<RequestPositionRow> rows = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet result = statement.executeQuery()) {
@@ -84,7 +83,43 @@ public class SQLitePositionStorageService implements PositionStorageService {
             }
             return rows;
         } catch (SQLException e) {
-            throw new RuntimeException("Помилка читання SQLite: " + e.getMessage(), e);
+            throw new PositionStorageException("Не вдалося прочитати позиції зі SQLite.", e);
+        }
+    }
+
+    @Override
+    public void updatePosition(String equipmentCode, RequestPosition position) {
+        String sql = "UPDATE request_positions SET equipment_name=?, requested_quantity=?, availability_status=? " +
+                "WHERE equipment_code=?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, position.getEquipment().getName());
+            statement.setInt(2, position.getRequestedQuantity());
+            statement.setString(3, position.getAvailabilityStatus().name());
+            statement.setString(4, equipmentCode);
+            if (statement.executeUpdate() == 0) {
+                throw new PositionStorageException("Сховище не оновило позицію.",
+                        new IllegalStateException("Позицію не знайдено."));
+            }
+        } catch (PositionStorageException exception) {
+            throw exception;
+        } catch (SQLException e) {
+            throw new PositionStorageException("Не вдалося оновити позицію у SQLite.", e);
+        }
+    }
+
+    @Override
+    public void deletePosition(String equipmentCode) {
+        String sql = "DELETE FROM request_positions WHERE equipment_code=?";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, equipmentCode);
+            if (statement.executeUpdate() == 0) {
+                throw new PositionStorageException("Сховище не видалило позицію.",
+                        new IllegalStateException("Позицію не знайдено."));
+            }
+        } catch (PositionStorageException exception) {
+            throw exception;
+        } catch (SQLException e) {
+            throw new PositionStorageException("Не вдалося видалити позицію зі SQLite.", e);
         }
     }
 }

@@ -10,22 +10,34 @@ import java.time.LocalDate;
 public class EquipmentSetServiceTest {
     public static void run() {
         InMemoryRentalRepository repository = new InMemoryRentalRepository();
-        com.eventrental.demo.DemoData.initialize(repository);
-        Equipment light = repository.findEquipmentById("LIGHT").orElseThrow();
-        RentalRequest demoRequest = new RentalRequest(new Event("Демо", "Київ", java.time.LocalDate.now().plusDays(1)), new FakePositionStorageService());
-        demoRequest.addPosition(new RequestPosition(light, 2));
-        repository.save(demoRequest);
-        AvailabilityService demoAvailability = new InMemoryAvailabilityService(repository);
-        EquipmentSetService demoSet = new EquipmentSetService(repository, repository, demoAvailability);
-        if (!demoSet.formSet(demoRequest).isSuccess()) throw new AssertionError("Demo-комплект не сформовано.");
-        if (demoRequest.getStatus() != RentalRequestStatus.EQUIPMENT_SET_READY) throw new AssertionError("Очікувано EQUIPMENT_SET_READY.");
-        if (demoRequest.getEquipmentSet().getItems().size() != 2
-                || !demoRequest.getEquipmentSet().getItems().stream().anyMatch(item -> item.getItemId().equals("LIGHT-001"))
-                || !demoRequest.getEquipmentSet().getItems().stream().anyMatch(item -> item.getItemId().equals("LIGHT-002"))) {
-            throw new AssertionError("Очікувано комплект LIGHT-001 і LIGHT-002.");
+        Equipment light = new Equipment("LIGHT", "Світло", "Освітлення");
+        light.addItem(new EquipmentItem("LIGHT-001"));
+        light.addItem(new EquipmentItem("LIGHT-002"));
+        light.addItem(new EquipmentItem("LIGHT-003"));
+        repository.addEquipment(light);
+        RentalRequest requestWithFullSet = new RentalRequest(
+                new Event("Повний комплект", "Київ", LocalDate.now().plusDays(1)),
+                new FakePositionStorageService());
+        requestWithFullSet.addPosition(new RequestPosition(light, 2));
+        repository.save(requestWithFullSet);
+        AvailabilityService fullAvailability = new InMemoryAvailabilityService(repository);
+        EquipmentSetService fullSetService =
+                new EquipmentSetService(repository, repository, fullAvailability);
+        if (!fullSetService.formSet(requestWithFullSet).isSuccess()) {
+            throw new AssertionError("Комплектування не сформовано.");
+        }
+        if (requestWithFullSet.getStatus() != RentalRequestStatus.EQUIPMENT_SET_READY) {
+            throw new AssertionError("Очікувано EQUIPMENT_SET_READY.");
+        }
+        if (requestWithFullSet.getEquipmentSet().getItems().size() != 2
+                || !requestWithFullSet.getEquipmentSet().getItems().stream()
+                        .anyMatch(item -> item.getItemId().equals("LIGHT-001"))
+                || !requestWithFullSet.getEquipmentSet().getItems().stream()
+                        .anyMatch(item -> item.getItemId().equals("LIGHT-002"))) {
+            throw new AssertionError("Комплект має містити LIGHT-001 і LIGHT-002.");
         }
         try {
-            demoRequest.getEquipmentSet().addItem(repository.findItemById("LIGHT-001").orElseThrow());
+            requestWithFullSet.getEquipmentSet().addItem(repository.findItemById("LIGHT-001").orElseThrow());
             throw new AssertionError("Дублювання одиниці має бути відхилено.");
         } catch (IllegalStateException expected) {
         }

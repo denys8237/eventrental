@@ -1,84 +1,18 @@
 # CRC-картки класів EventRental
 
-Картки описують усі типи з `src/main/java/com/eventrental/`. Відповідальності та співпраця синхронізовані з аркушами книги `crc.xlsx`.
+Картки описують усі класи й інтерфейси у поточній діаграмі класів. Робочий файл `crc.xlsx` збережено окремо для оновлення.
 
-## Main
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Створити Guice Injector, вручну зібрати фабрику та HTML-генератор, закрити JDBC-з'єднання й керувати кодом завершення. | `EventRentalModule`, `Injector`, `GuiceRentalRequestFactory`, `StaticHtmlGenerator`, `Connection`, `DemoApplication` |
-
-## DemoData
+## AvailabilityStatus
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Створити початковий тип LIGHT і три одиниці каталогу. | `InMemoryRentalRepository`, `Equipment`, `EquipmentItem` |
+| Перелічувати повну, часткову або відсутню доступність позиції. | `RequestItem`, `InMemoryAvailabilityService` |
 
-## DemoApplication
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Підготувати набір у сховищі, координувати demo-сценарії та надрукувати результати; створити HTML після сценарію. | `RentalRequestFactory`, `PositionStorageService`, `StaticHtmlGenerator`, `Organizer`, `RentalManager`, `Installer`, `RentalRequestService`, `InMemoryRentalRepository` |
-
-## ConsoleApplication
+## DamageReport
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Підготувати набір у сховищі, надавати інтерактивне меню ролей і створювати заявки через обов'язкову фабрику. | `RentalRequestFactory`, `PositionStorageService`, `ConsoleInput`, `Organizer`, `RentalManager`, `Installer`, сервіси, `InMemoryRentalRepository` |
-
-## ConsoleInput
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Читати обрізані рядки та цілі числа з Scanner, повторюючи запит для некоректного числа. | `Scanner` |
-
-## RentalParticipant
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Зберігати ID і ім'я учасника та надавати базовий опис ролі. | `Organizer`, `RentalManager`, `Installer` |
-
-## Organizer
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Створювати заявку, додавати позиції та делегувати перевірку доступності. | `RentalParticipant`, `RentalRequestService`, `AvailabilityService`, `Event`, `RentalRequest` |
-
-## RentalManager
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Перевіряти доступність, формувати комплект, реєструвати пошкодження та підтверджувати перевірку повернення. | `RentalParticipant`, `AvailabilityService`, `EquipmentSetService`, `DamageService`, `RentalRequest` |
-
-## Installer
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Починати монтаж, фіксувати його завершення та виконувати демонтаж. | `RentalParticipant`, `InstallationService`, `AvailabilityService`, `RentalRequest` |
-
-## RentalRequest
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Зберігати дані заявки, позиції, комплект, звіти й результати перевірок; зберігати позицію до зміни пам'яті та делегувати перевірку переходів стану. | `Event`, `PositionStorageService`, `RequestPosition`, `EquipmentSet`, `DamageReport`, `ReturnInspection`, `RentalRequestState`, `WarehouseService` |
-
-## Event
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Зберігати назву, місце та дату заходу й порівнювати події за цими значеннями. | `RentalRequest`, `LocalDate` |
-
-## RequestItem
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Зберігати вибране обладнання, потрібну кількість і статус доступності позиції. | `Equipment`, `AvailabilityStatus`, `RequestPosition`, `InMemoryAvailabilityService` |
-
-## RequestPosition
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Представляти позицію заявки, наслідуючи дані й правила `RequestItem`. | `RequestItem`, `RentalRequest`, `Equipment` |
+| Фіксувати UUID, заявку, пошкоджену одиницю, опис та час реєстрації. | `RentalRequest`, `EquipmentItem`, `DamageService` |
 
 ## Equipment
 
@@ -92,17 +26,65 @@
 |---|---|
 | Зберігати ID, тип, стан, звіт пошкодження й ID заявки-резервувальника. | `Equipment`, `EquipmentItemStatus`, `DamageReport`, `EquipmentSet`, `WarehouseService` |
 
+## EquipmentItemStatus
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Перелічувати AVAILABLE, RESERVED, IN_USE і DAMAGED для одиниці обладнання. | `EquipmentItem`, `EquipmentSetService`, `InstallationService`, `DamageService` |
+
 ## EquipmentSet
 
 | Відповідальності | Співпрацює з |
 |---|---|
 | Утримувати одиниці комплекту та унікальні результати перевірки; визначати повноту перевірки. | `RentalRequest`, `EquipmentItem`, `ReturnInspection` |
 
-## DamageReport
+## Event
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Фіксувати UUID, заявку, пошкоджену одиницю, опис та час реєстрації. | `RentalRequest`, `EquipmentItem`, `DamageService` |
+| Зберігати назву, місце та дату заходу й порівнювати події за цими значеннями. | `RentalRequest`, `LocalDate` |
+
+## RentalParticipant
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Зберігати ID і ім'я учасника та надавати базовий опис ролі. | `Organizer`, `RentalManager`, `Installer` |
+
+## RentalRequest
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Зберігати стан і колекцію позицій; перевіряти R1–R7 та змінювати пам'ять лише після успіху сховища. | `Event`, `RequestPosition`, `RentalRequestResult`, `PositionStorageService`, `EquipmentSet`, `DamageReport`, `ReturnInspection` |
+
+## RentalRequestResult
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Передавати типізований результат, українське пояснення та список RequestPosition для читання. | `RentalRequest`, `EventRentalWebView`, `RequestPosition`, `Kind` |
+
+## Kind
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Перелічувати окремі успіхи читання, додавання, виправлення й видалення, а також види відмов. | `RentalRequestResult`, `RentalRequest`, `EventRentalWebView` |
+
+## RentalRequestStatus
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Перелічувати п'ять станів життєвого циклу заявки без додаткових станів. | `RentalRequest`, `RentalRequestState` |
+
+## RequestItem
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Зберігати вибране обладнання, потрібну кількість і статус доступності позиції. | `Equipment`, `AvailabilityStatus`, `RequestPosition`, `InMemoryAvailabilityService` |
+
+## RequestPosition
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Представляти позицію й без перевірки зберігати сирі значення вебзапиту; залишати чинні перевіряючі конструктори. | `RequestItem`, `Equipment`, `RentalRequest` |
 
 ## ReturnInspection
 
@@ -116,84 +98,6 @@
 |---|---|
 | Перелічувати результати перевірки HEALTHY і DAMAGED. | `ReturnInspection` |
 
-## RentalRequestStatus
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Перелічувати п'ять станів життєвого циклу заявки без додаткових станів. | `RentalRequest`, `RentalRequestState` |
-
-## EquipmentItemStatus
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Перелічувати AVAILABLE, RESERVED, IN_USE і DAMAGED для одиниці обладнання. | `EquipmentItem`, `EquipmentSetService`, `InstallationService`, `DamageService` |
-
-## AvailabilityStatus
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Перелічувати повну, часткову або відсутню доступність позиції. | `RequestItem`, `InMemoryAvailabilityService` |
-
-## IEquipmentAvailability
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Визначати спільний контракт перевірки доступності заявки. | `AvailabilityService`, `Organizer`, `RentalManager`, `Installer` |
-
-## AvailabilityService
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Уточнювати контракт доступності для сервісного шару. | `IEquipmentAvailability`, `InMemoryAvailabilityService`, `EquipmentSetService` |
-
-## InMemoryAvailabilityService
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Підраховувати доступні одиниці для кожної позиції з урахуванням дати, стану та комплектів інших заявок. | `AvailabilityService`, `RentalRequestRepository`, `RentalRequest`, `RequestItem`, `EquipmentItem` |
-
-## WarehouseService
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Визначати кількість на складі й контрактно резервувати або звільняти одиницю. | `EquipmentItem`, `RentalRequest.reserveItems` |
-
-## OperationResult
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Повертати ознаку успіху та повідомлення операції через фабрики success/failure. | `Organizer`, `RentalManager`, `Installer`, сервіси, `DemoApplication`, `ConsoleApplication` |
-
-## RentalRequestService
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Створювати заявки через `RentalRequestFactory`, зберігати їх, додавати позиції з каталогу та шукати за UUID; розділяти помилки валідації й збереження. | `RentalRequestFactory`, `PositionStorageException`, `RentalRequestRepository`, `EquipmentRepository`, `RentalRequest`, `Event`, `RequestPosition`, `OperationResult` |
-
-## EquipmentSetService
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Перевіряти доступність, формувати комплект без часткового резервування та завершувати повернення після повної перевірки. | `EquipmentRepository`, `RentalRequestRepository`, `AvailabilityService`, `EquipmentSet`, `RentalRequestState`, `OperationResult` |
-
-## InstallationService
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Перевіряти дозволені операції монтажу й демонтажу та оновлювати стан обладнання під час монтажу. | `RentalRequest`, `RentalRequestState`, `EquipmentItem`, `EquipmentItemStatus`, `OperationResult` |
-
-## DamageService
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Перевіряти одиницю комплекту й опис, створювати звіт пошкодження або результат справної перевірки. | `EquipmentRepository`, `RentalRequest`, `EquipmentSet`, `EquipmentItem`, `DamageReport`, `ReturnInspection`, `OperationResult` |
-
-## RentalRequestRepository
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Надавати контракт збереження, пошуку та переліку заявок. | `RentalRequest`, `InMemoryRentalRepository`, сервіси |
-
 ## EquipmentRepository
 
 | Відповідальності | Співпрацює з |
@@ -206,29 +110,107 @@
 |---|---|
 | Реалізувати обидва контракти репозиторію, утримуючи заявки й каталог у мапах пам'яті. | `RentalRequestRepository`, `EquipmentRepository`, `RentalRequest`, `Equipment`, `EquipmentItem` |
 
-## RentalRequestState
+## RentalRequestRepository
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Визначати дозволені операції та переходи заявки у кожному стані. | `NewState`, `EquipmentSetReadyState`, `InstallationState`, `AwaitingInspectionState`, `CompletedState`, `RentalRequest` |
+| Надавати контракт збереження, пошуку та переліку заявок. | `RentalRequest`, `InMemoryRentalRepository`, сервіси |
 
-## NewState
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Дозволяти формування комплекту; відхиляти монтаж до комплектування. | `RentalRequestState`, `RentalRequest`, `EquipmentSetService` |
-
-## EquipmentSetReadyState
+## Installer
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Дозволяти початок монтажу та переводити заявку в INSTALLATION_IN_PROGRESS. | `RentalRequestState`, `RentalRequest`, `InstallationState` |
+| Починати монтаж, фіксувати його завершення та виконувати демонтаж. | `RentalParticipant`, `InstallationService`, `AvailabilityService`, `RentalRequest` |
 
-## InstallationState
+## Organizer
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Дозволяти одноразове завершення монтажу, а після нього — демонтаж до AWAITING_INSPECTION. | `RentalRequestState`, `RentalRequest`, `AwaitingInspectionState` |
+| Створювати заявку, додавати позиції та делегувати перевірку доступності. | `RentalParticipant`, `RentalRequestService`, `AvailabilityService`, `Event`, `RentalRequest` |
+
+## RentalManager
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Перевіряти доступність, формувати комплект, реєструвати пошкодження та підтверджувати перевірку повернення. | `RentalParticipant`, `AvailabilityService`, `EquipmentSetService`, `DamageService`, `RentalRequest` |
+
+## AvailabilityService
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Уточнювати контракт доступності для сервісного шару. | `IEquipmentAvailability`, `InMemoryAvailabilityService`, `EquipmentSetService` |
+
+## DamageService
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Перевіряти одиницю комплекту й опис, створювати звіт пошкодження або результат справної перевірки. | `EquipmentRepository`, `RentalRequest`, `EquipmentSet`, `EquipmentItem`, `DamageReport`, `ReturnInspection`, `OperationResult` |
+
+## EquipmentSetService
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Перевіряти доступність, формувати комплект без часткового резервування та завершувати повернення після повної перевірки. | `EquipmentRepository`, `RentalRequestRepository`, `AvailabilityService`, `EquipmentSet`, `RentalRequestState`, `OperationResult` |
+
+## IEquipmentAvailability
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Визначати спільний контракт перевірки доступності заявки. | `AvailabilityService`, `Organizer`, `RentalManager`, `Installer` |
+
+## InMemoryAvailabilityService
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Підраховувати доступні одиниці для кожної позиції з урахуванням дати, стану та комплектів інших заявок. | `AvailabilityService`, `RentalRequestRepository`, `RentalRequest`, `RequestItem`, `EquipmentItem` |
+
+## InstallationService
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Перевіряти дозволені операції монтажу й демонтажу та оновлювати стан обладнання під час монтажу. | `RentalRequest`, `RentalRequestState`, `EquipmentItem`, `EquipmentItemStatus`, `OperationResult` |
+
+## OperationResult
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Повертати успіх або відмову з поясненням для операцій предметних сервісів. | `Organizer`, `RentalManager`, `Installer`, `RentalRequestService`, `EquipmentSetService`, `DamageService` |
+
+## PositionStorageException
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Повідомляти моделі про помилки підготовки, читання, запису, виправлення й видалення сховища. | `SQLitePositionStorageService`, `RentalRequest` |
+
+## PositionStorageService
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Визначати читання, додавання, виправлення й видалення позицій без залежності від SQLite. | `RentalRequest`, `RequestPosition`, `RequestPositionRow`, `SQLitePositionStorageService` |
+
+## RentalRequestFactory
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Створювати `RentalRequest` для runtime-події без залежності сервісу від конкретного механізму DI. | `RentalRequestService`, `GuiceRentalRequestFactory`, `Event` |
+
+## RentalRequestService
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Створювати заявки через `RentalRequestFactory`, зберігати їх, додавати позиції з каталогу та шукати за UUID; розділяти помилки валідації й збереження. | `RentalRequestFactory`, `PositionStorageException`, `RentalRequestRepository`, `EquipmentRepository`, `RentalRequest`, `Event`, `RequestPosition`, `OperationResult` |
+
+## RequestPositionRow
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Переносити рядкові дані позиції між реалізацією сховища та моделлю. | `PositionStorageService`, `SQLitePositionStorageService`, `RentalRequest` |
+
+## WarehouseService
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Визначати кількість на складі й контрактно резервувати або звільняти одиницю. | `EquipmentItem`, `RentalRequest.reserveItems` |
 
 ## AwaitingInspectionState
 
@@ -242,11 +224,59 @@
 |---|---|
 | Відхиляти повторне комплектування, монтаж, демонтаж, пошкодження та повернення завершеної заявки. | `RentalRequestState`, `RentalRequest` |
 
+## EquipmentSetReadyState
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Дозволяти початок монтажу та переводити заявку в INSTALLATION_IN_PROGRESS. | `RentalRequestState`, `RentalRequest`, `InstallationState` |
+
+## InstallationState
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Дозволяти одноразове завершення монтажу, а після нього — демонтаж до AWAITING_INSPECTION. | `RentalRequestState`, `RentalRequest`, `AwaitingInspectionState` |
+
+## NewState
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Дозволяти формування комплекту; відхиляти монтаж до комплектування. | `RentalRequestState`, `RentalRequest`, `EquipmentSetService` |
+
+## RentalRequestState
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Визначати дозволені операції та переходи заявки у кожному стані. | `NewState`, `EquipmentSetReadyState`, `InstallationState`, `AwaitingInspectionState`, `CompletedState`, `RentalRequest` |
+
+## EventRentalWebResponse
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Зберігати код стану й дані HTTP-відповіді без типів Javalin та Jackson. | `EventRentalWebView`, `JavalinEventRentalWebServer` |
+
+## EventRentalWebView
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Відображати типізовані результати моделі в HTTP-коди й JSON; формувати помилки запиту та сервера українською. | `RentalRequestResult`, `EventRentalWebResponse`, `WebPage` |
+
+## WebPage
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Надавати форму та таблицю позицій; керувати режимами додавання/виправлення й показом повідомлень. | `EventRentalWebView`, `EventRentalController`, `EventRentalWebServer` |
+
+## EventRentalController
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Створювати RequestPosition з розібраних значень, передавати операції RentalRequest і доменні результати вигляду; не валідовувати дані. | `RentalRequest`, `RequestPosition`, `EventRentalWebView` |
+
 ## EventRentalModule
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Прив'язувати сховище до singleton SQLite-сервісу та надавати singleton JDBC-`Connection`. | `AbstractModule`, `PositionStorageService`, `SQLitePositionStorageService`, `Connection` |
+| Надавати singleton SQLite-з'єднання та зв'язувати PositionStorageService і EventRentalWebServer з інфраструктурними реалізаціями. | `AbstractModule`, `PositionStorageService`, `SQLitePositionStorageService`, `EventRentalWebServer`, `JavalinEventRentalWebServer`, `Connection` |
 
 ## GuiceRentalRequestFactory
 
@@ -254,41 +284,29 @@
 |---|---|
 | Передавати runtime-`Event` дочірньому Injector і отримувати `RentalRequest`. | `Injector`, `RentalRequest`, `RentalRequestFactory`, `Event` |
 
-## PositionStorageService
+## Main
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Визначати підготовку набору, збереження й читання позицій без прив'язки до SQLite. | `RentalRequest`, `RequestPosition`, `RequestPositionRow` |
-
-## RentalRequestFactory
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Створювати `RentalRequest` для runtime-події без залежності сервісу від конкретного механізму DI. | `RentalRequestService`, `GuiceRentalRequestFactory`, `Event` |
-
-## RequestPositionRow
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Переносити п'ять збережених атрибутів позиції між сховищем і генератором HTML. | `PositionStorageService`, `SQLitePositionStorageService`, `StaticHtmlGenerator` |
+| Зібрати Guice, створити подію й заявку через GuiceRentalRequestFactory, скласти MVC та керувати життєвим циклом сервера і SQLite-з'єднання. | `EventRentalModule`, `Injector`, `GuiceRentalRequestFactory`, `EventRentalWebServer`, `EventRentalController`, `Connection` |
 
 ## SQLitePositionStorageService
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Створювати й очищати таблицю, виконувати параметризовані INSERT/SELECT та читати рядки. | `Connection`, `PositionStorageService`, `RequestPositionRow` |
+| Створювати таблицю за потреби та виконувати параметризовані CRUD-операції за кодом обладнання; перетворювати помилки JDBC на PositionStorageException. | `Connection`, `PositionStorageService`, `RequestPositionRow`, `PositionStorageException` |
 
-## StaticHtmlGenerator
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Читати рядки сховища, екранувати HTML-клітинки та записувати UTF-8 сторінку. | `PositionStorageService`, `RequestPositionRow` |
-
-## PositionStorageException
+## EventRentalWebServer
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Представляти помилки запису позиції, щоб сервіс заявки додавав префікс лише до помилок збереження. | `SQLitePositionStorageService`, `RentalRequestService` |
+| Оголошувати запуск з контролером і портом та зупинку сервера без залежності від вебфреймворка. | `Main`, `EventRentalController`, `JavalinEventRentalWebServer` |
+
+## JavalinEventRentalWebServer
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Реалізувати маршрути, спільний розбір JSON, статичні ресурси й передачу відповідей MVC; обробляти неочікувані винятки через контролер. | `EventRentalWebServer`, `EventRentalController`, `EventRentalWebResponse`, `Javalin`, `ObjectMapper` |
 
 ## AbstractModule
 

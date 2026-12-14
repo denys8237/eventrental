@@ -1,136 +1,131 @@
 sequenceDiagram
     autonumber
-    title UML-послідовність — демонстраційний цикл прокату
+    actor User as Користувач
 
-    participant Main
-    participant Guice
-    participant Injector
-    participant EventRentalModule
-    participant GuiceRentalRequestFactory
-    participant ChildInjector
-    participant PositionStorageService
-    participant SQLitePositionStorageService
-    participant Connection
-    participant StaticHtmlGenerator
-    actor O as Організатор
-    participant OS as Organizer
-    participant RS as RentalRequestService
-    participant RR as RentalRequest
-    actor M as Менеджер прокату
-    participant RM as RentalManager
-    participant AS as AvailabilityService
-    participant ES as EquipmentSetService
-    actor I as Монтажник
-    participant Installer as Installer
-    participant IS as InstallationService
-    participant DS as DamageService
-    participant App as DemoApplication
-
-    Main->>Guice: createInjector(new EventRentalModule())
-    Guice->>EventRentalModule: configure()
-    EventRentalModule->>Injector: bind(PositionStorageService).to(SQLitePositionStorageService).in(Singleton)
-    EventRentalModule->>Connection: @Provides singleton Connection
-    Guice-->>Main: Injector
-    Main->>GuiceRentalRequestFactory: new GuiceRentalRequestFactory(injector)
-    Main->>App: run(): boolean
-    App->>PositionStorageService: prepareCurrentDataSet()
-    PositionStorageService->>SQLitePositionStorageService: prepareCurrentDataSet()
-    SQLitePositionStorageService->>Connection: CREATE TABLE IF NOT EXISTS, DELETE FROM request_positions
-
-    rect rgb(235, 245, 255)
-        Note over O,RR: 1. Заявка організатора
-        O->>OS: createRequest(Event)
-        OS->>RS: createRequest(Event)
-        RS->>GuiceRentalRequestFactory: create(Event)
-        GuiceRentalRequestFactory->>Injector: createChildInjector(bind(Event).toInstance(event))
-        Injector-->>GuiceRentalRequestFactory: дочірній Injector
-        GuiceRentalRequestFactory->>ChildInjector: getInstance(RentalRequest.class)
-        ChildInjector->>PositionStorageService: resolve constructor dependency
-        ChildInjector->>RR: @Inject RentalRequest(Event, PositionStorageService)
-        RR-->>ChildInjector: RentalRequest
-        ChildInjector-->>GuiceRentalRequestFactory: RentalRequest
-        GuiceRentalRequestFactory-->>RS: RentalRequest
-        RS-->>OS: OperationResult.success
-        OS-->>O: OperationResult
-        O->>OS: addPosition(request, "LIGHT", 2)
-        OS->>RS: addPosition(request, "LIGHT", 2)
-        RS->>RR: addPosition(RequestPosition)
-        RR->>PositionStorageService: savePosition(request, position)
-        PositionStorageService->>SQLitePositionStorageService: savePosition(request, position)
-        SQLitePositionStorageService->>Connection: INSERT INTO request_positions
-        Connection-->>SQLitePositionStorageService: запис збережено
-        SQLitePositionStorageService-->>PositionStorageService: успіх
-        PositionStorageService-->>RR: успіх
-        RR->>RR: додати позицію до списку після збереження
-        RS-->>O: OperationResult, стан NEW
+    box infrastructure
+        participant Main
+        participant Injector
+        participant EventRentalModule
+        participant GuiceRentalRequestFactory
+        participant EventRentalWebServer
+        participant JavalinEventRentalWebServer
+        participant SQLitePositionStorageService
+        participant Connection
+    end
+    box model
+        participant RentalRequest
+        participant RequestPosition
+        participant PositionStorageService
+    end
+    box view
+        participant WebPage
+        participant EventRentalWebView
+        participant EventRentalWebResponse
+    end
+    box controller
+        participant EventRentalController
     end
 
-    rect rgb(240, 255, 240)
-        Note over M,ES: 2. Перевірка доступності менеджером
-        M->>RM: checkAvailability(request)
-        RM->>AS: checkAvailability(request)
-        AS-->>RM: доступно 3 одиниці LIGHT
-        RM-->>M: Map LIGHT = 3
-        M->>RM: formEquipmentSet(request)
-        RM->>ES: formSet(request)
-        ES->>RR: призначити LIGHT-001 і LIGHT-002
-        ES->>RR: NEW -> EQUIPMENT_SET_READY
-        ES-->>RM: OperationResult.success
-        RM-->>M: комплект сформовано, LIGHT-003 доступна
+    Main->>Injector: createInjector(EventRentalModule)
+    Injector->>EventRentalModule: зв'язати singleton Connection, сховище й вебсервер
+    EventRentalModule->>Connection: відкрити target/eventrental.db
+    EventRentalModule-->>Injector: готові залежності
+    Main->>PositionStorageService: prepareCurrentDataSet()
+    PositionStorageService->>SQLitePositionStorageService: створити таблицю, якщо її немає
+    SQLitePositionStorageService->>Connection: CREATE TABLE IF NOT EXISTS
+    Main->>GuiceRentalRequestFactory: create(Event «Корпоративна конференція»)
+    GuiceRentalRequestFactory->>Injector: створити RentalRequest для Event
+    Injector-->>Main: RentalRequest
+    Main->>RentalRequest: readPositions()
+    RentalRequest->>PositionStorageService: readPositions()
+    PositionStorageService->>SQLitePositionStorageService: SELECT усіх позицій
+    SQLitePositionStorageService->>Connection: читання рядків
+    Connection-->>RentalRequest: RequestPositionRow[]
+    RentalRequest-->>Main: READ_SUCCESS і RequestPosition[]
+    Main->>EventRentalController: new(request, view)
+    Main->>EventRentalWebServer: start(controller, 8080)
+    EventRentalWebServer->>JavalinEventRentalWebServer: зареєструвати маршрути й ресурси
+    JavalinEventRentalWebServer-->>Main: сервер запущено
+
+    User->>WebPage: відкрити сторінку
+    WebPage->>JavalinEventRentalWebServer: GET /api/EventRental
+    JavalinEventRentalWebServer->>EventRentalController: read()
+    EventRentalController->>RentalRequest: readPositions()
+    RentalRequest->>PositionStorageService: readPositions()
+    PositionStorageService->>SQLitePositionStorageService: читати всі рядки
+    SQLitePositionStorageService->>Connection: SELECT
+    Connection-->>RentalRequest: RequestPosition[]
+    RentalRequest-->>EventRentalController: READ_SUCCESS і RequestPosition[]
+    EventRentalController->>EventRentalWebView: read(result)
+    EventRentalWebView->>EventRentalWebResponse: HTTP 200 та positions JSON
+    EventRentalWebResponse-->>WebPage: показати рядки або «Позицій заявки ще немає»
+
+    User->>WebPage: надіслати форму додавання
+    WebPage->>JavalinEventRentalWebServer: POST /api/EventRental з JSON
+    JavalinEventRentalWebServer->>EventRentalController: передати розібрані значення
+    EventRentalController->>RequestPosition: fromRequestValues(...)
+    RequestPosition-->>EventRentalController: зберегти значення без перевірки
+    EventRentalController->>RentalRequest: addRequestPosition(position)
+    RentalRequest->>RentalRequest: перевірити R6, R1, R2, R3, R4
+    RentalRequest->>PositionStorageService: savePosition(request, position)
+    PositionStorageService->>SQLitePositionStorageService: INSERT позиції
+    SQLitePositionStorageService->>Connection: записати рядок
+    Connection-->>RentalRequest: успіх збереження
+    RentalRequest-->>EventRentalController: POSITION_ADDED
+    EventRentalController->>EventRentalWebView: mutation(result)
+    EventRentalWebView->>EventRentalWebResponse: HTTP 201 та message
+    EventRentalWebResponse-->>WebPage: показати повідомлення про успіх
+    WebPage->>JavalinEventRentalWebServer: повторний GET списку
+    JavalinEventRentalWebServer-->>WebPage: HTTP 200 з актуальними позиціями
+    alt порушено R1, R2, R3 або R4
+        RentalRequest-->>EventRentalController: VALIDATION_FAILURE з конкретним полем/кодом
+        EventRentalController->>EventRentalWebView: mutation(result)
+        EventRentalWebView-->>WebPage: HTTP 400 з українською причиною, без змін
+    else заявка не у стані NEW
+        RentalRequest-->>EventRentalController: STATE_CHANGE_FORBIDDEN
+        EventRentalWebView-->>WebPage: HTTP 409, дані не змінено
+    else відмова сховища
+        SQLitePositionStorageService-->>RentalRequest: PositionStorageException
+        RentalRequest-->>EventRentalController: STORAGE_FAILURE
+        EventRentalWebView-->>WebPage: HTTP 500 з українським повідомленням
     end
 
-    rect rgb(255, 245, 235)
-        Note over App,Installer: Окрема спроба недопустимого переходу
-        App->>Installer: startInstallation(invalidRequest у NEW)
-        Installer->>IS: startInstallation(invalidRequest)
-        IS-->>Installer: OperationResult.failure, статус лишається NEW
-        Installer-->>App: причина відмови та статус NEW
+    User->>WebPage: змінити наявну позицію
+    WebPage->>JavalinEventRentalWebServer: PUT /api/EventRental/{equipmentCode}
+    JavalinEventRentalWebServer->>EventRentalController: шлях та значення тіла
+    EventRentalController->>RequestPosition: fromRequestValues(...)
+    EventRentalController->>RentalRequest: updateRequestPosition(pathCode, position)
+    RentalRequest->>RentalRequest: перевірити R6, R7, R1, R2, R3, R5
+    RentalRequest->>PositionStorageService: updatePosition(pathCode, position)
+    PositionStorageService->>SQLitePositionStorageService: UPDATE за equipmentCode
+    SQLitePositionStorageService->>Connection: записати зміни
+    RentalRequest-->>EventRentalController: POSITION_UPDATED
+    EventRentalController->>EventRentalWebView: mutation(result)
+    EventRentalWebView-->>WebPage: HTTP 200, українське повідомлення
+    WebPage->>JavalinEventRentalWebServer: повторний GET списку
+    JavalinEventRentalWebServer-->>WebPage: актуальний список
+    alt відсутній код або R1/R2/R3/R5
+        RentalRequest-->>EventRentalController: NOT_FOUND або VALIDATION_FAILURE
+        EventRentalWebView-->>WebPage: HTTP 404 або 400, позиція не змінена
     end
 
-    rect rgb(255, 250, 230)
-        Note over I,IS: 3. Монтаж і демонтаж монтажником
-        I->>Installer: startInstallation(request)
-        Installer->>IS: startInstallation(request)
-        IS->>RR: EQUIPMENT_SET_READY -> INSTALLATION_IN_PROGRESS
-        IS-->>I: OperationResult.success
-        I->>Installer: completeInstallation(request)
-        Installer->>IS: completeInstallation(request)
-        IS-->>I: монтаж завершено, стан не змінюється
-        I->>Installer: startDismantling(request)
-        Installer->>IS: startDismantling(request)
-        IS->>RR: INSTALLATION_IN_PROGRESS -> AWAITING_INSPECTION
-        IS-->>I: демонтаж виконано
+    User->>WebPage: видалити позицію
+    WebPage->>JavalinEventRentalWebServer: DELETE /api/EventRental/{equipmentCode}
+    JavalinEventRentalWebServer->>EventRentalController: delete(pathCode)
+    EventRentalController->>RentalRequest: removeRequestPosition(pathCode)
+    RentalRequest->>RentalRequest: перевірити R6 та R7
+    RentalRequest->>PositionStorageService: deletePosition(pathCode)
+    PositionStorageService->>SQLitePositionStorageService: DELETE за equipmentCode
+    SQLitePositionStorageService->>Connection: видалити рядок
+    RentalRequest-->>EventRentalController: POSITION_DELETED
+    EventRentalController->>EventRentalWebView: mutation(result)
+    EventRentalWebView-->>WebPage: HTTP 200, українське повідомлення
+    WebPage->>JavalinEventRentalWebServer: повторний GET списку
+    JavalinEventRentalWebServer-->>WebPage: список без видаленої позиції
+    alt код відсутній або зміна заборонена
+        EventRentalWebView-->>WebPage: HTTP 404 або HTTP 409 без зміни даних
     end
 
-    rect rgb(255, 240, 245)
-        Note over M,DS: 4. Фіксація пошкоджень після повернення
-        M->>RM: reportDamage(request, "LIGHT-002", "Подряпина корпусу")
-        RM->>DS: reportDamage(request, "LIGHT-002", "Подряпина корпусу")
-        DS->>RR: додати DamageReport та ReturnInspection(DAMAGED)
-        DS-->>RM: результат із описом пошкодження
-        M->>RM: completeReturnWithInspection(request, "LIGHT-001")
-        RM->>DS: markItemInspected(request, "LIGHT-001")
-        DS->>RR: додати ReturnInspection(HEALTHY)
-        RM->>ES: completeReturn(request)
-        ES->>RR: AWAITING_INSPECTION -> COMPLETED
-        ES-->>M: повернення підтверджено
-    end
-
-    App->>StaticHtmlGenerator: generate()
-    StaticHtmlGenerator->>PositionStorageService: readPositions()
-    PositionStorageService->>SQLitePositionStorageService: readPositions()
-    SQLitePositionStorageService->>Connection: SELECT ... ORDER BY rental_request_id, equipment_code
-    Connection-->>SQLitePositionStorageService: збережені рядки
-    SQLitePositionStorageService-->>PositionStorageService: RequestPositionRow[]
-    PositionStorageService-->>StaticHtmlGenerator: RequestPositionRow[]
-    StaticHtmlGenerator->>StaticHtmlGenerator: сформувати повний HTML і екранувати клітинки
-    StaticHtmlGenerator-->>App: target/eventrental.html створено
-    App-->>Main: сценарій завершено
-    Main->>Connection: close() у finally
-    alt з'єднання закрито успішно
-        Main->>Main: УСПІХ: Дані збережено у target/eventrental.db
-        Main->>Main: УСПІХ: Вебсторінку створено: target/eventrental.html
-    else помилка закриття
-        Main->>Main: ВІДМОВА: Не вдалося закрити SQLite-з'єднання
-        Note over Main: фінальні рядки успіху не друкуються, код завершення ненульовий
-    end
+    User->>Main: Ctrl+C
+    Main->>EventRentalWebServer: stop()
+    Main->>Connection: close()

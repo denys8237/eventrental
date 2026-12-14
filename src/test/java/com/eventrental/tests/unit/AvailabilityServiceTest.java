@@ -12,18 +12,20 @@ import java.util.Map;
 public class AvailabilityServiceTest {
     public static void run() {
         InMemoryRentalRepository repository = new InMemoryRentalRepository();
-        com.eventrental.demo.DemoData.initialize(repository);
-        Equipment equipment = repository.findEquipmentById("LIGHT").orElseThrow();
-        EquipmentItem one = repository.findItemById("LIGHT-001").orElseThrow();
-        EquipmentItem two = repository.findItemById("LIGHT-002").orElseThrow();
-        EquipmentItem three = repository.findItemById("LIGHT-003").orElseThrow();
+        Equipment equipment = new Equipment("LIGHT", "Світло", "Освітлення");
+        EquipmentItem one = new EquipmentItem("LIGHT-001");
+        EquipmentItem two = new EquipmentItem("LIGHT-002");
+        EquipmentItem three = new EquipmentItem("LIGHT-003");
+        equipment.addItem(one);
+        equipment.addItem(two);
+        equipment.addItem(three);
         repository.addEquipment(equipment);
 
         RentalRequest request = new RentalRequest(new Event("Захід", "Київ", LocalDate.now().plusDays(2)), new FakePositionStorageService());
         request.addPosition(new RequestPosition(equipment, 1));
         AvailabilityService availability = new InMemoryAvailabilityService(repository);
         Map<String, Integer> result = availability.checkAvailability(request);
-        if (result.get("LIGHT") != 3) throw new AssertionError("До резервування доступні всі три demo-одиниці.");
+        if (result.get("LIGHT") != 3) throw new AssertionError("До резервування доступні всі три одиниці.");
         one.setStatus(EquipmentItemStatus.RESERVED);
         two.setStatus(EquipmentItemStatus.RESERVED);
         result = availability.checkAvailability(request);
