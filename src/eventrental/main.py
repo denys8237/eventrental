@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 from pathlib import Path
+import errno
+import sqlite3
 import socket
-import sys
 
 import uvicorn
 
@@ -27,18 +28,46 @@ def run() -> None:
     probe = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     try:
         probe.bind(("127.0.0.1", 8080))
-    except OSError:
+    except OSError as exc:
         probe.close()
-        print("ВІДМОВА: Порт 8080 зайнятий.", file=sys.stderr)
-        raise SystemExit(1)
+        raise SystemExit(report_failure(exc)) from exc
     finally:
         if probe.fileno() != -1:
             probe.close()
 
-    app = create_app()
     try:
+        app = create_app()
         print("Вебсервер запущено: http://localhost:8080/")
         uvicorn.run(app, host="127.0.0.1", port=8080)
-    except Exception:
-        print("ВІДМОВА: Порт 8080 зайнятий.", file=sys.stderr)
-        raise SystemExit(1)
+    except Exception as exc:
+        raise SystemExit(report_failure(exc)) from exc
+
+
+def failure_message(failure: BaseException) -> str:
+    causes = []
+    current = failure
+    while current is not None and current not in causes:
+        causes.append(current)
+        current = current.__cause__ or current.__context__
+    if any(_is_port_in_use(cause) for cause in causes):
+        return "Порт 8080 зайнятий."
+    if any(isinstance(cause, sqlite3.Error) for cause in causes):
+        return "Не вдалося відкрити або підготувати базу даних SQLite."
+    return "Не вдалося запустити вебсервер."
+
+
+def report_failure(failure: BaseException) -> int:
+    message = failure_message(failure)
+    print(f"ВІДМОВА: {message}")
+    return 1 if message == "Порт 8080 зайнятий." else 2
+
+
+def _is_port_in_use(error: BaseException) -> bool:
+    if not isinstance(error, OSError):
+        return False
+    return (
+        error.errno == errno.EADDRINUSE
+        or getattr(error, "winerror", None) == 10048
+        or "address already in use" in str(error).lower()
+        or "only one usage of each socket address" in str(error).lower()
+    )

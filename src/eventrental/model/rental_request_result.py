@@ -26,4 +26,4 @@ class RentalRequestResult:
 
     @classmethod
     def validation_failure(cls, message: str) -> "RentalRequestResult":
-        return cls(ResultKind.VALATION_FAILURE, message)
+        return cls(ResultKind.VALIDATION_FAILURE, message)

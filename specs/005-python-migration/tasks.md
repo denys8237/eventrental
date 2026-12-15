@@ -209,6 +209,7 @@
 
 ## Phase 6: Convergence
 
-- [ ] T063 Актуалізувати UML-діаграми й CRC-документацію у docs/class.mmd, docs/sequence.mmd, docs/component.puml, docs/class-diagram.md, docs/sequence-diagram.md і docs/crc-cards.md відповідно до Python-структури FastAPI/Uvicorn/sqlite3 per FR-020/SC-007 (partial)
-- [ ] T064 Доповнити повне покриття unit-, integration- і contract-тестами для R4-R7, storage failures, controller/view, повних POST/PUT/DELETE відмов і тимчасового повного ASGI-циклу per FR-014/FR-016/FR-017/FR-018/SC-002-005 (missing)
-- [ ] T065 Розрізнити зайнятий порт 8080 і неочікувану помилку запуску у src/eventrental/main.py, зберігши точне українське повідомлення й код 1 лише для зайнятого порту per FR-013/US3/AC1 (partial)
+- [ ] T063 Актуалізувати UML-діаграми й CRC-документацію у docs/class.mmd, docs/sequence.mmd, docs/state.mmd, docs/component.puml, docs/class-diagram.md, docs/sequence-diagram.md, docs/state-diagram.md, docs/crc-cards.md і docs/crc.md за Python-кодом зі збереженням нотації per FR-020/SC-007.
+- [ ] T064 Перенести Java unit-, integration- і contract-перевірки у pytest для моделей, R4-R7, storage failures, controller/view, маршрутів і повного ASGI-циклу; використовувати tests/support/FakePositionStorageService та ізольовану SQLite per FR-014/FR-016/FR-017/FR-018/SC-002-005.
+- [ ] T065 Розрізнити зайнятий порт 8080 і неочікувану помилку запуску у src/eventrental/main.py, зберігши точні українські повідомлення й код 1 лише для зайнятого порту per FR-013/US3/AC1.
+- [ ] T066 Перенести класи предметної області, репозиторії, ролі, сервіси, стани й EventRentalWebResponse із legacy-java до Python з тими самими назвами класів і поведінкою; перенести Java-тести до pytest, додати таблицю відповідності кожного класу в specs/005-python-migration/spec.md та актуалізувати docs Python-коду, замінивши Guice на композиційний корінь. legacy-java, docs/crc.xlsx і docs/usecase.puml не змінювати.

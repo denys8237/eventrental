@@ -4,10 +4,7 @@ import sqlite3
 from pathlib import Path
 
 from eventrental.service.position_storage import RequestPositionRow
-
-
-class PositionStorageException(Exception):
-    pass
+from eventrental.service.position_storage import PositionStorageException
 
 
 class SQLitePositionStorageService:
@@ -28,7 +25,11 @@ class SQLitePositionStorageService:
                     equipment_name TEXT NOT NULL,
                     requested_quantity INTEGER NOT NULL,
                     availability_status TEXT NOT NULL,
-                    PRIMARY KEY (rental_request_id, equipment_code)
+                    PRIMARY KEY (rental_request_id, equipment_code),
+                    CHECK (length(equipment_code) > 0),
+                    CHECK (length(equipment_name) > 0),
+                    CHECK (requested_quantity > 0),
+                    CHECK (availability_status IN ('AVAILABLE','PARTIALLY_AVAILABLE','UNAVAILABLE'))
                     )"""
                 )
         except sqlite3.Error as exc:
@@ -58,7 +59,7 @@ class SQLitePositionStorageService:
                         position.equipment_code,
                         position.equipment_name,
                         position.requested_quantity,
-                        position.availability_status.value,
+                        getattr(position.availability_status, "value", position.availability_status),
                     ),
                 )
         except sqlite3.Error as exc:
@@ -74,7 +75,7 @@ class SQLitePositionStorageService:
                     (
                         position.equipment_name,
                         position.requested_quantity,
-                        position.availability_status.value,
+                        getattr(position.availability_status, "value", position.availability_status),
                         equipment_code,
                     ),
                 )
