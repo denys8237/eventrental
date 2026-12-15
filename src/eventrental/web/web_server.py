@@ -1,0 +1,6 @@
+from typing import Protocol
+
+
+class EventRentalWebServer(Protocol):
+    def start(self, port: int = 8080) -> None: ...
+    def stop(self) -> None: ...

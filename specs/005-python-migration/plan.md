@@ -8,7 +8,7 @@
 
 ## Technical Context
 
-**Language/Version**: Python 3.14.11
+**Language/Version**: Python 3.14.10 (3.14.11 недоступна в поточному uv-джерелі)
 
 **Primary Dependencies**: uv 0.12.19, FastAPI 0.168.1, Uvicorn 0.57.0, dependency-injector 4.49.1 лише за потреби складного графа, HTTPX 0.29.0 для тестування ASGI, pytest 9.2.0
 

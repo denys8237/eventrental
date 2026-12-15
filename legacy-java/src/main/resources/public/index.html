@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EventRental — позиції заявок</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <h1>Позиції заявки</h1>
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+
+    <section>
+      <table>
+        <thead>
+          <tr>
+            <th>Код</th>
+            <th>Назва</th>
+            <th>Кількість</th>
+            <th>Статус</th>
+            <th>Дії</th>
+          </tr>
+        </thead>
+        <tbody id="positions"></tbody>
+      </table>
+      <p id="empty" hidden>Позицій заявки ще немає</p>
+    </section>
+
+    <section>
+      <h2 id="formTitle">Додати позицію</h2>
+      <form id="positionForm" novalidate>
+        <label>Код обладнання
+          <input id="equipmentCode" name="equipmentCode" type="text">
+        </label>
+        <label>Назва обладнання
+          <input id="equipmentName" name="equipmentName" type="text">
+        </label>
+        <label>Кількість
+          <input id="requestedQuantity" name="requestedQuantity" type="text">
+        </label>
+        <label>Статус доступності
+          <select id="availabilityStatus" name="availabilityStatus">
+            <option value="AVAILABLE">AVAILABLE</option>
+            <option value="PARTIALLY_AVAILABLE">PARTIALLY_AVAILABLE</option>
+            <option value="UNAVAILABLE">UNAVAILABLE</option>
+          </select>
+        </label>
+        <button id="submitButton" type="submit">Додати</button>
+        <button id="cancelButton" type="button" hidden>Скасувати</button>
+      </form>
+    </section>
+  </main>
+  <script src="/script.js"></script>
+</body>
+</html>

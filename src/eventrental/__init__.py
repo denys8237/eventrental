@@ -1,0 +1,1 @@
+"""EventRental Python application."""

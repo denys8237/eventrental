@@ -1,0 +1,121 @@
+:root {
+  color: #111;
+  background: #fff;
+  font-family: Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 960px;
+  margin: 32px auto;
+  padding: 0 20px;
+}
+
+section {
+  margin-top: 24px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border-bottom: 1px solid #ccc;
+  padding: 10px;
+  text-align: left;
+}
+
+th {
+  border-top: 1px solid #ccc;
+}
+
+form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 720px;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+}
+
+input,
+select,
+button {
+  color: #111;
+  background: #fff;
+  border: 1px solid #999;
+  border-radius: 0;
+  font: inherit;
+  padding: 8px;
+}
+
+input:disabled {
+  color: #111;
+  opacity: 1;
+}
+
+button {
+  cursor: pointer;
+  width: fit-content;
+}
+
+#submitButton {
+  border-color: #155eef;
+  color: #155eef;
+}
+
+.delete-button {
+  border-style: dashed;
+  text-decoration: underline;
+}
+
+.message {
+  min-height: 20px;
+  padding-left: 10px;
+}
+
+.message-success {
+  border-left: 2px solid #155eef;
+  font-weight: 600;
+}
+
+.message-error {
+  border-left: 2px dashed #111;
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  main {
+    margin: 20px auto;
+    padding: 0 12px;
+  }
+
+  form {
+    grid-template-columns: 1fr;
+  }
+
+  table {
+    font-size: 0.9rem;
+  }
+
+  th,
+  td {
+    padding: 7px 4px;
+  }
+}

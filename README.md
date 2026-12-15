@@ -1,31 +1,28 @@
 # EventRental
 
-Навчальний Maven-застосунок для керування позиціями прокату обладнання. Заявка зберігається в SQLite,
-а локальна вебсторінка працює за архітектурою MVC.
+Навчальний Python-застосунок для керування позиціями прокату обладнання. Заявка зберігається в SQLite,
+а локальна вебсторінка працює за архітектурою MVC на FastAPI.
 
 ## Архітектура
 
-- **Модель**: `RentalRequest` зберігає позиції й перевіряє правила R1–R7; `RequestPosition` представляє
-  позицію; `PositionStorageService` визначає сховище, яке реалізує `SQLitePositionStorageService`.
-- **Вигляд**: `EventRentalWebView` відображає типізовані результати у HTTP-коди й JSON;
-  `EventRentalWebResponse` містить статус та дані відповіді; `WebPage` — HTML-сторінка форми й таблиці.
+- **Модель**: `RentalRequest` зберігає позиції й перевіряє правила R1–R7; `RequestPosition` представляє позицію.
+- **Сховище**: `PositionStorageService` визначає контракт, а `SQLitePositionStorageService` є єдиним SQL-адаптером.
+- **Вигляд**: `EventRentalWebView` перетворює предметні результати у HTTP-коди й JSON.
 - **Контролер**: `EventRentalController` створює позицію з отриманих значень і передає операцію моделі,
   не виконуючи предметної перевірки.
-- **Інфраструктура**: `EventRentalModule` прив'язує SQLite-сховище та `EventRentalWebServer`;
-  `JavalinEventRentalWebServer` реалізує маршрути й віддачу ресурсів; `GuiceRentalRequestFactory`
-  створює заявку для події.
+- **Веб**: `FastAPIEventRentalWebServer` реалізує маршрути й віддачу статичних ресурсів.
 
 ## Збирання та запуск
 
-Потрібні JDK 21, Maven і вільний порт `8080`.
+Потрібні uv і вільний порт `8080`.
 
 ```powershell
-mvn clean compile
-mvn compile exec:java
+uv sync --extra dev
+uv run eventrental
 ```
 
 Відкрити `http://localhost:8080/`. Щоб зупинити сервер, натиснути `Ctrl+C`.
-База зберігається в `target/eventrental.db`; запуск без `mvn clean` зберігає позиції між перезапусками.
+База зберігається в `data/eventrental.db`; наявні рядки зберігаються між перезапусками.
 
 ## Веб-інтерфейс
 
@@ -55,7 +52,7 @@ mvn compile exec:java
 ## Перевірки
 
 ```powershell
-mvn test-compile exec:java "-Dexec.mainClass=com.eventrental.tests.EventRentalTestRunner" "-Dexec.classpathScope=test"
+uv run pytest
 ```
 
 Тести охоплюють предметні сервіси, модель, MVC, HTTP-контракти й інтеграцію з тимчасовою SQLite-базою.
