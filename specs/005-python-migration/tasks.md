@@ -206,3 +206,9 @@
 - [Story] у фазах користувацьких історій забезпечує трасованість до spec.md.
 - Кожне завдання має точний шлях і може бути виконане окремо.
 - Для змінних даних тестування використовує тимчасову БД або підставне сховище.
+
+## Phase 6: Convergence
+
+- [ ] T063 Актуалізувати UML-діаграми й CRC-документацію у docs/class.mmd, docs/sequence.mmd, docs/component.puml, docs/class-diagram.md, docs/sequence-diagram.md і docs/crc-cards.md відповідно до Python-структури FastAPI/Uvicorn/sqlite3 per FR-020/SC-007 (partial)
+- [ ] T064 Доповнити повне покриття unit-, integration- і contract-тестами для R4-R7, storage failures, controller/view, повних POST/PUT/DELETE відмов і тимчасового повного ASGI-циклу per FR-014/FR-016/FR-017/FR-018/SC-002-005 (missing)
+- [ ] T065 Розрізнити зайнятий порт 8080 і неочікувану помилку запуску у src/eventrental/main.py, зберігши точне українське повідомлення й код 1 лише для зайнятого порту per FR-013/US3/AC1 (partial)
