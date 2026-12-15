@@ -80,13 +80,13 @@
 
 ### Tests for User Story 2 (required by specification)
 
-- [ ] T027 [P] [US2] Додати unit-тести R1 для пустих або whitespace-only equipment_code і equipment_name у tests/unit/test_rental_request_rules.py.
-- [ ] T028 [P] [US2] Додати parametrized unit-тести R2 для дробових, числових рядків і значень поза 1-100 у tests/unit/test_rental_request_rules.py.
-- [ ] T029 [P] [US2] Додати unit-тест R3 для всіх дозволених і неприпустимих AvailabilityStatus у tests/unit/test_rental_request_rules.py.
-- [ ] T030 [P] [US2] Додати unit-тест R4 із повтореним equipment_code у даних сховища у tests/unit/test_rental_request_rules.py.
-- [ ] T031 [P] [US2] Додати unit-тест R5 для різних equipmentCode у тілі й шляху PUT у tests/unit/test_rental_request_rules.py.
+- [ ] T027 [P] [US2] Додати unit-тести R1 для пустих або whitespace-only equipment_code і equipment_name з точними текстами Java у tests/unit/test_rental_request_rules.py.
+- [ ] T028 [P] [US2] Додати parametrized unit-тести R2 для дробових, числових рядків і значень поза 1-100 із текстом `Поле requestedQuantity має бути цілим числом від 1 до 100.` у tests/unit/test_rental_request_rules.py.
+- [ ] T029 [P] [US2] Додати unit-тест R3 для всіх дозволених і неприпустимих AvailabilityStatus із текстом `Поле availabilityStatus має дорівнювати AVAILABLE, PARTIALLY_AVAILABLE або UNAVAILABLE.` у tests/unit/test_rental_request_rules.py.
+- [ ] T030 [P] [US2] Додати unit-тест R4 із повтореним equipment_code у даних сховища та текстом `Код обладнання <code> уже використано в заявці.` у tests/unit/test_rental_request_rules.py.
+- [ ] T031 [P] [US2] Додати unit-тест R5 для різних equipmentCode у тілі й шляху PUT із текстом `Код обладнання <code> у тілі має відповідати коду <pathCode> у шляху.` у tests/unit/test_rental_request_rules.py.
 - [ ] T032 [P] [US2] Додати unit-тест R6 для стану заявки, відмінного від NEW, на POST, PUT і DELETE у tests/unit/test_rental_request_rules.py.
-- [ ] T033 [P] [US2] Додати unit-тести R7 для відсутніх позицій у PUT і DELETE у tests/unit/test_rental_request_rules.py.
+- [ ] T033 [P] [US2] Додати unit-тести R7 для відсутніх позицій у PUT і DELETE з текстом `Позицію з кодом обладнання <equipmentCode> не знайдено.` у tests/unit/test_rental_request_rules.py.
 - [ ] T034 [P] [US2] Додати unit-тест відмови сховища для читання, додавання, виправлення і видалення без зміни колекції у tests/unit/test_rental_request_storage_failures.py.
 
 ### Implementation for User Story 2
@@ -121,7 +121,7 @@
 
 - [ ] T047 [US3] Реалізувати у FastAPI-адаптері розпізнавання неправильного або не об'єктного JSON з HTTP 400 і {"message":"Некоректне JSON-тіло запиту."} у src/eventrental/web/fastapi_event_rental_web_server.py.
 - [ ] T048 [US3] Реалізувати у FastAPI-адаптері POST, PUT і DELETE маршрути без предметних перевірок і SQL у src/eventrental/web/fastapi_event_rental_web_server.py.
-- [ ] T049 [US3] Реалізувати запуск Uvicorn на порту 8080, успішне повідомлення й завершення кодом 1 із «Порт 8080 зайнятий.» у src/eventrental/main.py.
+- [ ] T049 [US3] Реалізувати запуск Uvicorn на порту 8080; успішне повідомлення `Вебсервер запущено: http://localhost:8080/`; при зайнятому порту вивести `ВІДМОВА: Порт 8080 зайнятий.` і завершити процес кодом 1 у src/eventrental/main.py.
 - [ ] T050 [US3] Додати статичне обслуговування / через StaticFiles(directory=..., html=True) у src/eventrental/web/fastapi_event_rental_web_server.py.
 
 **Checkpoint**: Усі чотири маршрути перевірені окремо для успіху й відмови, а тестовий набір не потребує постійної БД.
@@ -132,7 +132,7 @@
 
 **Purpose**: Документація, актуалізація UML/CRC, послідовність запуску і фінальна перевірка міграції.
 
-- [ ] T051 [P] Оновити README.md командами uv sync, uv run eventrental, uv run pytest, адресою, маршрутами, правилами R1-R7 і MVC-архітектурою.
+- [ ] T051 [P] Оновити README.md командами uv sync, uv run eventrental, uv run pytest, адресою, маршрутами, правилами R1-R7, розділом про стиль сторінки й MVC-архітектурою.
 - [ ] T052 [P] Оновити docs/class.mmd, docs/sequence.mmd, docs/state.mmd і docs/component.puml відповідно до Python-структури.
 - [ ] T053 Створити docs/crc.md у форматі таблиці «Клас — Обов'язки — Співвиконавці».
 - [ ] T054 Актуалізувати docs/class-diagram.md, docs/sequence-diagram.md, docs/state-diagram.md, docs/use-case-diagram.md і docs/crc-cards.md за Python-кодом.
@@ -140,6 +140,10 @@
 - [ ] T056 [P] Перевірити сценарії quickstart.md у specs/005-python-migration/quickstart.md після запуску uv run eventrental.
 - [ ] T057 Перевірити архів legacy-java контрольними сумами з попереднього стану і відсутність змін до Java-коду.
 - [ ] T058 Запустити uv run pytest і усунути всі падіння unit-, integration- і contract-тестів.
+- [ ] T059 Перевірити, що робота виконана в поточній гілці `individual` і що нова специфікація посилається на останню виконану задачу `004`.
+- [ ] T060 Перевірити порядок джерел поведінки: Java-код у `legacy-java/src`, поточна специфікація задачі та папка `docs/`; неоднозначності уточнювати окремо.
+- [ ] T061 Порівняти предметні класи, таблиці, маршрути, поля даних і правила перевірки з Java-версією та відхилити нові елементи, які не описані джерелами переносної поведінки.
+- [ ] T062 [P] Додати тест зайнятого порту: очікувати вивід `ВІДМОВА: Порт 8080 зайнятий.` і код завершення процесу `1`.
 
 ---
 
