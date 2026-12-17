@@ -1,0 +1,1 @@
+"""Пакет service застосунку EventRental."""

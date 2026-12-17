@@ -1,0 +1,1 @@
+"""Пакет controller застосунку EventRental."""

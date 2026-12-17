@@ -1,0 +1,1 @@
+"""Пакет repository застосунку EventRental."""

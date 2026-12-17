@@ -1,5 +1,10 @@
-from typing import Protocol
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
 
 
-class RentalRequestFactory(Protocol):
+class RentalRequestFactory(ABC):
+    """Створює заявку з її runtime-залежностями."""
+
+    @abstractmethod
     def create(self, event): ...

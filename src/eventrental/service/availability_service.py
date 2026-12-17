@@ -1,5 +1,12 @@
-from eventrental.service.interfaces import IEquipmentAvailability
+from __future__ import annotations
+
+from abc import abstractmethod
+
+from eventrental.service.i_equipment_availability import IEquipmentAvailability
 
 
 class AvailabilityService(IEquipmentAvailability):
-    pass
+    """Інтерфейс перевірки доступності обладнання."""
+
+    @abstractmethod
+    def check_availability(self, request) -> dict[str, int]: ...

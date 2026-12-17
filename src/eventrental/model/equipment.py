@@ -1,28 +1,39 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+
+def _blank(value) -> bool:
+    return not isinstance(value, str) or not value.strip()
 
 
-@dataclass
 class Equipment:
-    equipment_id: str
-    name: str
-    category: str | None = None
-    items: list = field(default_factory=list)
+    """Тип обладнання та його конкретні одиниці."""
 
-    def __post_init__(self):
-        if not isinstance(self.equipment_id, str) or not self.equipment_id.strip():
+    def __init__(self, id: str, name: str, category: str | None):
+        if _blank(id):
             raise ValueError("Ідентифікатор обладнання обов'язковий.")
-        if not isinstance(self.name, str) or not self.name.strip():
+        if _blank(name):
             raise ValueError("Назва обладнання обов'язкова.")
+        self._id = id
+        self._name = name
+        self._category = category
+        self._items = []
 
     @property
-    def id(self):
-        return self.equipment_id
+    def id(self) -> str:
+        return self._id
 
-    def get_items(self):
-        return tuple(self.items)
+    @property
+    def name(self) -> str:
+        return self._name
 
-    def add_item(self, item):
-        item.set_equipment(self)
-        self.items.append(item)
+    @property
+    def category(self) -> str | None:
+        return self._category
+
+    @property
+    def items(self) -> tuple:
+        return tuple(self._items)
+
+    def add_item(self, item) -> None:
+        item.equipment = self
+        self._items.append(item)
