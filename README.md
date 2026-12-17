@@ -1,20 +1,25 @@
 # EventRental
 
 Навчальний Python-застосунок для керування позиціями прокату обладнання. Заявка зберігається в SQLite,
-а локальна вебсторінка працює за архітектурою MVC на FastAPI.
+а локальна вебсторінка працює за архітектурою MVC.
 
 ## Архітектура
 
-- **Модель**: `RentalRequest` зберігає позиції й перевіряє правила R1–R7; `RequestPosition` представляє позицію.
-- **Сховище**: `PositionStorageService` визначає контракт, а `SQLitePositionStorageService` є єдиним SQL-адаптером.
-- **Вигляд**: `EventRentalWebView` перетворює предметні результати у HTTP-коди й JSON.
+- **Модель**: `RentalRequest` зберігає позиції й перевіряє правила R1–R7; `RequestPosition` представляє
+  позицію; `PositionStorageService` визначає сховище, яке реалізує `SQLitePositionStorageService`.
+- **Вигляд**: `EventRentalWebView` відображає типізовані результати у HTTP-коди й JSON;
+  `EventRentalWebResponse` містить статус та дані відповіді; `WebPage` — HTML-сторінка форми й таблиці.
 - **Контролер**: `EventRentalController` створює позицію з отриманих значень і передає операцію моделі,
   не виконуючи предметної перевірки.
-- **Веб**: `FastAPIEventRentalWebServer` реалізує маршрути й віддачу статичних ресурсів.
+- **Інфраструктура**: `EventRentalModule` (композиційний корінь) створює одне SQLite-з'єднання, сховище
+  та `EventRentalWebServer`; `FastAPIEventRentalWebServer` реалізує маршрути й віддачу ресурсів на FastAPI
+  і Uvicorn; `ModuleRentalRequestFactory` створює заявку для події; модуль `main` складає застосунок.
+
+Java-версія (задача 004) лежить у теці `legacy-java` лише для читання й є джерелом поведінки.
 
 ## Збирання та запуск
 
-Потрібні uv і вільний порт `8080`.
+Потрібні Python 3.14, [uv](https://docs.astral.sh/uv/) і вільний порт `8080`.
 
 ```powershell
 uv sync --extra dev
@@ -22,7 +27,9 @@ uv run eventrental
 ```
 
 Відкрити `http://localhost:8080/`. Щоб зупинити сервер, натиснути `Ctrl+C`.
-База зберігається в `data/eventrental.db`; наявні рядки зберігаються між перезапусками.
+База зберігається в `data/eventrental.db` (тека `data/` записана в `.gitignore`); позиції зберігаються між
+перезапусками. Python-версія створює нову базу: файл `target/eventrental.db` Java-версії автоматично не
+переноситься, але має ту саму схему, тож його можна вручну скопіювати в `data/eventrental.db`.
 
 ## Веб-інтерфейс
 
@@ -55,6 +62,7 @@ uv run eventrental
 uv run pytest
 ```
 
-Тести охоплюють предметні сервіси, модель, MVC, HTTP-контракти й інтеграцію з тимчасовою SQLite-базою.
+Тести (pytest) охоплюють предметні сервіси, модель, правила R1–R7, MVC, HTTP-контракти кожного маршруту,
+відмови запуску й інтеграцію з тимчасовою SQLite-базою; файл `data/eventrental.db` для них не потрібен.
 Діаграми класів і послідовностей наведені в `docs/class.mmd` та `docs/sequence.mmd`;
-компонентна діаграма — у `docs/component.puml`.
+компонентна діаграма — у `docs/component.puml`; CRC-картки — у `docs/crc.md`.

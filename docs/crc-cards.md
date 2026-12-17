@@ -192,7 +192,7 @@
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Створювати `RentalRequest` для runtime-події без залежності сервісу від конкретного механізму DI. | `RentalRequestService`, `GuiceRentalRequestFactory`, `Event` |
+| Створювати `RentalRequest` для runtime-події без залежності сервісу від конкретного механізму DI. | `RentalRequestService`, `ModuleRentalRequestFactory`, `Event` |
 
 ## RentalRequestService
 
@@ -252,7 +252,7 @@
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Зберігати код стану й дані HTTP-відповіді без типів Javalin та Jackson. | `EventRentalWebView`, `JavalinEventRentalWebServer` |
+| Зберігати код стану й дані HTTP-відповіді без типів FastAPI. | `EventRentalWebView`, `FastAPIEventRentalWebServer` |
 
 ## EventRentalWebView
 
@@ -276,52 +276,52 @@
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Надавати singleton SQLite-з'єднання та зв'язувати PositionStorageService і EventRentalWebServer з інфраструктурними реалізаціями. | `AbstractModule`, `PositionStorageService`, `SQLitePositionStorageService`, `EventRentalWebServer`, `JavalinEventRentalWebServer`, `Connection` |
+| Композиційний корінь: надавати singleton SQLite-з'єднання (`data/eventrental.db`) і єдині екземпляри PositionStorageService та EventRentalWebServer з інфраструктурними реалізаціями. | `PositionStorageService`, `SQLitePositionStorageService`, `EventRentalWebServer`, `FastAPIEventRentalWebServer`, `Connection` |
 
-## GuiceRentalRequestFactory
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Передавати runtime-`Event` дочірньому Injector і отримувати `RentalRequest`. | `Injector`, `RentalRequest`, `RentalRequestFactory`, `Event` |
-
-## Main
+## ModuleRentalRequestFactory
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Зібрати Guice, створити подію й заявку через GuiceRentalRequestFactory, скласти MVC та керувати життєвим циклом сервера і SQLite-з'єднання. | `EventRentalModule`, `Injector`, `GuiceRentalRequestFactory`, `EventRentalWebServer`, `EventRentalController`, `Connection` |
+| Створювати `RentalRequest` для runtime-`Event` зі сховищем композиційного кореня; доменні помилки передавати без обгортки. | `EventRentalModule`, `RentalRequest`, `RentalRequestFactory`, `Event` |
+
+## main
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Модуль запуску: скласти залежності через EventRentalModule, створити подію й заявку через ModuleRentalRequestFactory, скласти MVC, запустити сервер на 8080 і керувати життєвим циклом сервера та SQLite-з'єднання; друкувати українські відмови запуску з кодом 1. | `EventRentalModule`, `ModuleRentalRequestFactory`, `EventRentalWebServer`, `EventRentalController`, `Connection` |
 
 ## SQLitePositionStorageService
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Створювати таблицю за потреби та виконувати параметризовані CRUD-операції за кодом обладнання; перетворювати помилки JDBC на PositionStorageException. | `Connection`, `PositionStorageService`, `RequestPositionRow`, `PositionStorageException` |
+| Створювати таблицю за потреби та виконувати параметризовані CRUD-операції за кодом обладнання; перетворювати помилки sqlite3 на PositionStorageException. | `Connection`, `PositionStorageService`, `RequestPositionRow`, `PositionStorageException` |
 
 ## EventRentalWebServer
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Оголошувати запуск з контролером і портом та зупинку сервера без залежності від вебфреймворка. | `Main`, `EventRentalController`, `JavalinEventRentalWebServer` |
+| Оголошувати запуск з контролером і портом та зупинку сервера без залежності від вебфреймворка. | `main`, `EventRentalController`, `FastAPIEventRentalWebServer` |
 
-## JavalinEventRentalWebServer
-
-| Відповідальності | Співпрацює з |
-|---|---|
-| Реалізувати маршрути, спільний розбір JSON, статичні ресурси й передачу відповідей MVC; обробляти неочікувані винятки через контролер. | `EventRentalWebServer`, `EventRentalController`, `EventRentalWebResponse`, `Javalin`, `ObjectMapper` |
-
-## AbstractModule
+## FastAPIEventRentalWebServer
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Надавати базовий контракт конфігурації та прив'язок Guice-модуля. | `EventRentalModule`, `Injector` |
+| Реалізувати маршрути, спільний розбір JSON, статичні ресурси й передачу відповідей MVC; обробляти неочікувані винятки через контролер; запускати Uvicorn на порту в окремому потоці й зупиняти його. | `EventRentalWebServer`, `EventRentalController`, `EventRentalWebResponse`, `FastAPI`, `Server` |
 
-## Injector
+## FastAPI
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Створювати дочірній інжектор, надавати екземпляри та вирішувати залежності об'єктів. | `Main`, `EventRentalModule`, `GuiceRentalRequestFactory`, `RentalRequest` |
+| Зовнішній вебфреймворк: реєструвати HTTP-маршрути й віддавати статичні файли сторінки. | `FastAPIEventRentalWebServer` |
+
+## Server
+
+| Відповідальності | Співпрацює з |
+|---|---|
+| Зовнішній ASGI-сервер Uvicorn: обслуговувати HTTP-з'єднання на відкритих сокетах до запиту зупинки. | `FastAPIEventRentalWebServer` |
 
 ## Connection
 
 | Відповідальності | Співпрацює з |
 |---|---|
-| Надавати спільне JDBC-з'єднання для SQLite-операцій і закриватися після завершення застосунку. | `EventRentalModule`, `SQLitePositionStorageService`, `Main` |
+| Надавати спільне з'єднання `sqlite3` для SQLite-операцій і закриватися після завершення застосунку. | `EventRentalModule`, `SQLitePositionStorageService`, `main` |

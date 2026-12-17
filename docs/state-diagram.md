@@ -7,14 +7,14 @@ title: Стани заявки та одиниць обладнання
 stateDiagram-v2
     [*] --> NEW: створення RentalRequest
 
-    NEW --> EQUIPMENT_SET_READY: успішний EquipmentSetService.formSet
-    NEW --> NEW: відмова Installer.startInstallation, OperationResult.failure
+    NEW --> EQUIPMENT_SET_READY: успішний EquipmentSetService.form_set
+    NEW --> NEW: відмова Installer.start_installation, OperationResult.failure
 
-    EQUIPMENT_SET_READY --> INSTALLATION_IN_PROGRESS: Installer.startInstallation
-    INSTALLATION_IN_PROGRESS --> INSTALLATION_IN_PROGRESS: Installer.completeInstallation
-    INSTALLATION_IN_PROGRESS --> AWAITING_INSPECTION: Installer.startDismantling після завершення монтажу
+    EQUIPMENT_SET_READY --> INSTALLATION_IN_PROGRESS: Installer.start_installation
+    INSTALLATION_IN_PROGRESS --> INSTALLATION_IN_PROGRESS: Installer.complete_installation
+    INSTALLATION_IN_PROGRESS --> AWAITING_INSPECTION: Installer.start_dismantling після завершення монтажу
     AWAITING_INSPECTION --> AWAITING_INSPECTION: реєстрація пошкодження або перевірка справної одиниці
-    AWAITING_INSPECTION --> COMPLETED: усі одиниці перевірені, EquipmentSetService.completeReturn
+    AWAITING_INSPECTION --> COMPLETED: усі одиниці перевірені, EquipmentSetService.complete_return
     COMPLETED --> [*]
 
     note right of INSTALLATION_IN_PROGRESS

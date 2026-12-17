@@ -2,7 +2,7 @@
 left to right direction
 
 actor "Користувач" as User
-database "SQLite target/eventrental.db" as SQLiteDatabase
+database "SQLite data/eventrental.db" as SQLiteDatabase
 
 package "view" as ViewPackage {
   [index.html, script.js, style.css] as WebPage
@@ -23,19 +23,19 @@ package "model" as ModelPackage {
 }
 
 package "infrastructure" as InfrastructurePackage {
-  [Main] as Main
+  [main.py] as Main
   [EventRentalModule] as EventRentalModule
-  [GuiceRentalRequestFactory] as GuiceRentalRequestFactory
+  [ModuleRentalRequestFactory] as ModuleRentalRequestFactory
   [SQLitePositionStorageService] as SQLitePositionStorageService
   interface EventRentalWebServer
-  node "Вебсервер Javalin :8080" as JavalinNode {
-    [JavalinEventRentalWebServer] as JavalinEventRentalWebServer
+  node "Вебсервер FastAPI + Uvicorn :8080" as FastAPINode {
+    [FastAPIEventRentalWebServer] as FastAPIEventRentalWebServer
   }
 }
 
 User --> WebPage
-WebPage --> JavalinEventRentalWebServer : HTTP/JSON: GET, POST, PUT, DELETE
-JavalinEventRentalWebServer --> RentalController
+WebPage --> FastAPIEventRentalWebServer : HTTP/JSON: GET, POST, PUT, DELETE
+FastAPIEventRentalWebServer --> RentalController
 RentalController --> RentalRequest
 RentalController --> RentalWebView
 RentalWebView --> RentalWebResponse
@@ -45,11 +45,12 @@ RentalRequest ..> PositionStorageService : використовує
 SQLitePositionStorageService ..|> PositionStorageService
 SQLitePositionStorageService --> SQLiteDatabase : SQL
 Main ..> EventRentalWebServer : використовує
-JavalinEventRentalWebServer ..|> EventRentalWebServer
-Main --> GuiceRentalRequestFactory
+FastAPIEventRentalWebServer ..|> EventRentalWebServer
+Main --> ModuleRentalRequestFactory
+ModuleRentalRequestFactory --> EventRentalModule
 Main --> EventRentalModule
 Main --> RentalController
 EventRentalModule ..> PositionStorageService : прив'язує до SQLitePositionStorageService
-EventRentalModule ..> EventRentalWebServer : прив'язує до JavalinEventRentalWebServer
+EventRentalModule ..> EventRentalWebServer : прив'язує до FastAPIEventRentalWebServer
 
 @enduml

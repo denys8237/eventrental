@@ -12,46 +12,38 @@ namespace model {
         UNAVAILABLE
     }
     class DamageReport {
-        - UUID id
-        - RentalRequest request
-        - EquipmentItem item
-        - String description
-        - LocalDateTime reportedAt
-        + getId() UUID
-        + getRequest() RentalRequest
-        + getItem() EquipmentItem
-        + getDescription() String
-        + getReportedAt() LocalDateTime
-        + DamageReport(RentalRequest,EquipmentItem,String)
+        - id
+        - request
+        - item
+        - description
+        - reported_at
+        + id() UUID
+        + request()
+        + item()
+        + description() str
+        + reported_at() datetime
+        + DamageReport(request,item,str)
     }
     class Equipment {
-        - String id
-        - String name
-        - String category
-        - List~EquipmentItem~ items
-        + getId() String
-        + getName() String
-        + getCategory() String
-        + getItems() List~EquipmentItem~
-        + addItem(EquipmentItem) void
-        + Equipment(String,String,String)
+        - id
+        - name
+        - category
+        - items
+        + id() str
+        + name() str
+        + category() str
+        + items() tuple
+        + Equipment(str,str,str)
+        + add_item(item) None
     }
     class EquipmentItem {
-        - String itemId
-        - EquipmentItemStatus status
-        - Equipment equipment
-        - DamageReport damageReport
-        - UUID assignedRequestId
-        + getItemId() String
-        + getStatus() EquipmentItemStatus
-        + getEquipment() Equipment
-        + getDamageReport() DamageReport
-        + getAssignedRequestId() UUID
-        + setStatus(EquipmentItemStatus) void
-        + setEquipment(Equipment) void
-        + setDamageReport(DamageReport) void
-        + setAssignedRequestId(UUID) void
-        + EquipmentItem(String)
+        - item_id
+        + status
+        + equipment
+        + damage_report
+        + UUID assigned_request_id
+        + item_id() str
+        + EquipmentItem(str)
     }
     class EquipmentItemStatus {
         <<enumeration>>
@@ -61,96 +53,75 @@ namespace model {
         DAMAGED
     }
     class EquipmentSet {
-        - UUID id
-        - RentalRequest request
-        - List~EquipmentItem~ items
-        - boolean inspectionCompleted
-        - Set~String~ inspectedItemIds
-        - java.util.Map~String,ReturnInspection~ returnInspections
-        + getId() UUID
-        + getRequest() RentalRequest
-        + getItems() List~EquipmentItem~
-        + isInspectionCompleted() boolean
-        + setInspectionCompleted(boolean) void
-        + addItem(EquipmentItem) void
-        + markItemInspected(EquipmentItem) void
-        + addReturnInspection(ReturnInspection) void
-        + getReturnInspections() java.util.List~ReturnInspection~
-        + isAllItemsInspected() boolean
-        + EquipmentSet(RentalRequest)
+        - id
+        - request
+        - items
+        + inspection_completed
+        - set~str~ inspected_item_ids
+        - dict~str,object~ return_inspections
+        + id() UUID
+        + request()
+        + items() tuple
+        + return_inspections() tuple
+        + EquipmentSet(request)
+        + add_item(item) None
+        + mark_item_inspected(item) None
+        + add_return_inspection(inspection) None
+        + is_all_items_inspected() bool
     }
     class Event {
-        - String name
-        - String location
-        - LocalDate eventDate
-        + getName() String
-        + getLocation() String
-        + getEventDate() LocalDate
-        + equals(Object) boolean
-        + hashCode() int
-        + Event(String,String,LocalDate)
+        - name
+        - location
+        - event_date
+        + name() str
+        + location() str
+        + event_date() date
+        + Event(str,str,date)
+        + eq__(other) bool
+        + hash__() int
     }
     class RentalParticipant {
-        - String id
-        - String name
-        + getId() String
-        + getName() String
-        + getRoleName() String
-        + getParticipantDescription(boolean) String
-        + getParticipantDescription() String
-        # RentalParticipant(String,String)
+        <<abstract>>
+        - id
+        - name
+        + id() str
+        + name() str
+        + role_name() str
+        + RentalParticipant(str,str)
+        + get_participant_description(bool) str
     }
     class RentalRequest {
-        - UUID id
-        - Event event
-        - String organizerName
-        - List~RequestPosition~ positions
-        - List~DamageReport~ damageReports
-        - List~ReturnInspection~ returnInspections
-        - EquipmentSet equipmentSet
-        - RentalRequestStatus status
-        - RentalRequestState state
-        - PositionStorageService positionStorageService
-        + getId() UUID
-        + getEvent() Event
-        + getOrganizerName() String
-        + setOrganizerName(String) void
-        + getPositions() List~RequestPosition~
-        + getDamageReports() List~DamageReport~
-        + getReturnInspections() List~ReturnInspection~
-        + getEquipmentSet() EquipmentSet
-        + getStatus() RentalRequestStatus
-        + getState() RentalRequestState
-        + addPosition(RequestPosition) void
-        + readPositions() RentalRequestResult
-        + addRequestPosition(RequestPosition) RentalRequestResult
-        + updateRequestPosition(String,RequestPosition) RentalRequestResult
-        + removeRequestPosition(String) RentalRequestResult
-        - positionExists(String) boolean
-        - requiredText(Object) String
-        - validQuantity(Object) Integer
-        - validAvailability(Object) AvailabilityStatus
-        - validPosition(String,String,int,AvailabilityStatus) RequestPosition
-        - validationFailure(String) RentalRequestResult
-        + setEquipmentSet(EquipmentSet) void
-        + setStatus(RentalRequestStatus) void
-        + setState(RentalRequestState) void
-        + addDamageReport(DamageReport) void
-        + addReturnInspection(ReturnInspection) void
-        + reserveItems(com.eventrental.service.WarehouseService) void
-        + RentalRequest(Event,PositionStorageService)
-    }
-    class RentalRequestResult {
-        - Kind kind
-        - String message
-        - List~RequestPosition~ positions
-        + readSuccess(List~RequestPosition~) RentalRequestResult
-        + validationFailure(String) RentalRequestResult
-        + positionNotFound(String) RentalRequestResult
-        + getKind() Kind
-        + getMessage() String
-        + getPositions() List~RequestPosition~
-        - RentalRequestResult(Kind,String,List~RequestPosition~)
+        - id
+        - event
+        - organizer_name
+        - list~RequestPosition~ positions
+        - list damage_reports
+        - list return_inspections
+        + equipment_set
+        + status
+        + state
+        - position_storage_service
+        - lock
+        + id() UUID
+        + event()
+        + organizer_name() str
+        + positions() tuple~RequestPosition~
+        + damage_reports() tuple
+        + return_inspections() tuple
+        + RentalRequest(event,position_storage_service)
+        + add_position(RequestPosition) None
+        + read_positions() RentalRequestResult
+        + add_request_position(RequestPosition) RentalRequestResult
+        + update_request_position(str,RequestPosition) RentalRequestResult
+        + remove_request_position(str) RentalRequestResult
+        - position_exists(str) bool
+        - required_text(Any) str$
+        - valid_quantity(Any) int$
+        - valid_availability(Any) AvailabilityStatus$
+        - valid_position(str,str,int,AvailabilityStatus) RequestPosition$
+        + add_damage_report(damage_report) None
+        + add_return_inspection(inspection) None
+        + reserve_items(warehouse_service) None
     }
     class Kind {
         <<enumeration>>
@@ -163,6 +134,18 @@ namespace model {
         STATE_CHANGE_FORBIDDEN
         STORAGE_FAILURE
     }
+    class RentalRequestResult {
+        - kind
+        - message
+        - positions
+        + kind() Kind
+        + message() str
+        + positions() tuple
+        + RentalRequestResult(Kind,str,positions)
+        + read_success(positions) RentalRequestResult$
+        + validation_failure(str) RentalRequestResult$
+        + position_not_found(str) RentalRequestResult$
+    }
     class RentalRequestStatus {
         <<enumeration>>
         NEW
@@ -172,288 +155,273 @@ namespace model {
         COMPLETED
     }
     class RequestItem {
-        - Equipment equipment
-        - int requestedQuantity
-        - AvailabilityStatus availabilityStatus
-        + getEquipment() Equipment
-        + getRequestedQuantity() int
-        + getAvailabilityStatus() AvailabilityStatus
-        + setAvailabilityStatus(AvailabilityStatus) void
-        + RequestItem(Equipment,int)
-        + RequestItem(Equipment)
+        - equipment
+        - requested_quantity
+        + availability_status
+        + equipment()
+        + requested_quantity() int
+        + RequestItem(equipment,int)
     }
     class RequestPosition {
-        - Object requestEquipmentCode
-        - Object requestEquipmentName
-        - Object requestQuantity
-        - Object requestAvailabilityStatus
-        - boolean containsRequestCode
-        + fromRequestValues(Object,Object,Object,Object) RequestPosition
-        + fromRequestValues(Object,Object,Object,Object,boolean) RequestPosition
-        + getRequestEquipmentCode() Object
-        + getRequestEquipmentName() Object
-        + getRequestQuantity() Object
-        + getRequestAvailabilityStatus() Object
-        + containsRequestCode() boolean
-        + RequestPosition(Equipment,int)
-        + RequestPosition(Equipment)
-        - RequestPosition(Object,Object,Object,Object,boolean)
-    }
-    class ReturnInspection {
-        - UUID id
-        - String equipmentItemId
-        - Result result
-        - DamageReport damageReport
-        + getId() UUID
-        + getEquipmentItemId() String
-        + getResult() Result
-        + getDamageReport() DamageReport
-        + ReturnInspection(String,Result,DamageReport)
+        - request_equipment_code
+        - request_equipment_name
+        - request_quantity
+        - request_availability_status
+        - contains_request_code
+        + request_equipment_code() Any
+        + request_equipment_name() Any
+        + request_quantity() Any
+        + request_availability_status() Any
+        + contains_request_code() bool
+        + RequestPosition(equipment,int)
+        + from_request_values(Any,Any,Any,Any,bool) RequestPosition$
     }
     class Result {
         <<enumeration>>
         HEALTHY
         DAMAGED
     }
+    class ReturnInspection {
+        - id
+        - equipment_item_id
+        - result
+        - damage_report
+        + id() UUID
+        + equipment_item_id() str
+        + result() Result
+        + damage_report()
+        + ReturnInspection(str,Result,damage_report)
+    }
     class EquipmentRepository {
         <<interface>>
-        + findEquipmentById(String) Optional~Equipment~
-        + findItemById(String) Optional~EquipmentItem~
-        + findAllEquipment() List~Equipment~
+        + find_equipment_by_id(str)*
+        + find_item_by_id(str)*
+        + find_all_equipment() list*
     }
     class InMemoryRentalRepository {
-        - Map~UUID,RentalRequest~ requests
-        - Map~String,Equipment~ equipmentById
-        + addEquipment(Equipment) void
-        + save(RentalRequest) RentalRequest
-        + findById(UUID) Optional~RentalRequest~
-        + findAll() List~RentalRequest~
-        + findEquipmentById(String) Optional~Equipment~
-        + findItemById(String) Optional~EquipmentItem~
-        + findAllEquipment() List~Equipment~
+        - dict~UUID,object~ requests
+        - dict~str,object~ equipment_by_id
+        + InMemoryRentalRepository()
+        + add_equipment(equipment) None
+        + save(request)
+        + find_by_id(UUID)
+        + find_all() list
+        + find_equipment_by_id(str)
+        + find_item_by_id(str)
+        + find_all_equipment() list
     }
     class RentalRequestRepository {
         <<interface>>
-        + save(RentalRequest) RentalRequest
-        + findById(UUID) Optional~RentalRequest~
-        + findAll() List~RentalRequest~
+        + save(request)*
+        + find_by_id(UUID)*
+        + find_all() list*
     }
     class Installer {
-        - InstallationService installationService
-        - AvailabilityService availabilityService
-        + startInstallation(RentalRequest) OperationResult
-        + completeInstallation(RentalRequest) OperationResult
-        + startDismantling(RentalRequest) OperationResult
-        + checkAvailability(RentalRequest) java.util.Map~String,Integer~
-        + getRoleName() String
-        + Installer(String,String,InstallationService,AvailabilityService)
+        - installation_service
+        - availability_service
+        + role_name() str
+        + Installer(str,str,installation_service,availability_service)
+        + start_installation(request)
+        + complete_installation(request)
+        + start_dismantling(request)
+        + check_availability(request) dict~str,int~
     }
     class Organizer {
-        - RentalRequestService rentalRequestService
-        - AvailabilityService availabilityService
-        + createRequest(Event) OperationResult
-        + addPosition(RentalRequest,String,int) OperationResult
-        + checkAvailability(RentalRequest) java.util.Map~String,Integer~
-        + getRoleName() String
-        + Organizer(String,String,RentalRequestService,AvailabilityService)
+        - rental_request_service
+        - availability_service
+        + role_name() str
+        + Organizer(str,str,rental_request_service,availability_service)
+        + create_request(event)
+        + add_position(request,str,int)
+        + check_availability(request) dict~str,int~
     }
     class RentalManager {
-        - AvailabilityService availabilityService
-        - EquipmentSetService equipmentSetService
-        - DamageService damageService
-        + checkAvailability(RentalRequest) java.util.Map~String,Integer~
-        + formEquipmentSet(RentalRequest) OperationResult
-        + reportDamage(RentalRequest,String,String) OperationResult
-        + completeReturn(RentalRequest) OperationResult
-        + completeReturnWithInspection(RentalRequest,String) OperationResult
-        + getRoleName() String
-        + RentalManager(String,String,AvailabilityService,EquipmentSetService,DamageService)
+        - availability_service
+        - equipment_set_service
+        - damage_service
+        + role_name() str
+        + RentalManager(str,str,availability_service,equipment_set_service,damage_service)
+        + check_availability(request) dict~str,int~
+        + form_equipment_set(request) OperationResult
+        + report_damage(request,str,str) OperationResult
+        + complete_return(request) OperationResult
+        + complete_return_with_inspection(request,str) OperationResult
     }
     class AvailabilityService {
         <<interface>>
-        + checkAvailability(RentalRequest) Map~String,Integer~
+        + check_availability(request) dict~str,int~*
     }
     class DamageService {
-        - EquipmentRepository equipmentRepository
-        + reportDamage(RentalRequest,String,String) OperationResult
-        + markItemInspected(RentalRequest,String) OperationResult
-        + DamageService(EquipmentRepository)
+        - equipment_repository
+        + DamageService(equipment_repository)
+        + report_damage(request,str,str) OperationResult
+        + mark_item_inspected(request,str) OperationResult
     }
     class EquipmentSetService {
-        - EquipmentRepository equipmentRepository
-        - RentalRequestRepository requestRepository
-        - AvailabilityService availabilityService
-        + formSet(RentalRequest) OperationResult
-        + completeReturn(RentalRequest) OperationResult
-        + EquipmentSetService(EquipmentRepository,RentalRequestRepository,AvailabilityService)
+        - equipment_repository
+        - request_repository
+        - availability_service
+        + EquipmentSetService(equipment_repository,request_repository,availability_service)
+        + form_set(request) OperationResult
+        + complete_return(request) OperationResult
     }
     class IEquipmentAvailability {
         <<interface>>
-        + checkAvailability(RentalRequest) Map~String,Integer~
+        + check_availability(request) dict~str,int~*
     }
     class InMemoryAvailabilityService {
-        - RentalRequestRepository requestRepository
-        + checkAvailability(RentalRequest) Map~String,Integer~
-        + InMemoryAvailabilityService(RentalRequestRepository)
+        - request_repository
+        + InMemoryAvailabilityService(request_repository)
+        + check_availability(request) dict~str,int~
     }
     class InstallationService {
-        + startInstallation(RentalRequest) OperationResult
-        + completeInstallation(RentalRequest) OperationResult
-        + startDismantling(RentalRequest) OperationResult
+        + start_installation(request) OperationResult
+        + complete_installation(request) OperationResult
+        + start_dismantling(request) OperationResult
     }
     class OperationResult {
-        - boolean success
-        - String message
-        + success(String) OperationResult
-        + failure(String) OperationResult
-        + isSuccess() boolean
-        + getMessage() String
-        - OperationResult(boolean,String)
+        - success
+        - message
+        + message() str
+        + OperationResult(bool,str)
+        + success(str) OperationResult$
+        + failure(str) OperationResult$
+        + is_success() bool
     }
     class PositionStorageException {
-        + PositionStorageException(String,Throwable)
+        + PositionStorageException(str)
     }
     class PositionStorageService {
         <<interface>>
-        + prepareCurrentDataSet() void
-        + savePosition(RentalRequest,RequestPosition) void
-        + readPositions() List~RequestPositionRow~
-        + updatePosition(String,RequestPosition) void
-        + deletePosition(String) void
+        + prepare_current_data_set() None*
+        + save_position(request,position) None*
+        + read_positions() list~RequestPositionRow~*
+        + update_position(str,position) None*
+        + delete_position(str) None*
     }
     class RentalRequestFactory {
         <<interface>>
-        + create(Event) RentalRequest
+        + create(event)*
     }
     class RentalRequestService {
-        - RentalRequestRepository requestRepository
-        - EquipmentRepository equipmentRepository
-        - RentalRequestFactory rentalRequestFactory
-        + createRequest(Event) OperationResult
-        + findById(UUID) Optional~RentalRequest~
-        + addPosition(RentalRequest,String,int) OperationResult
-        + RentalRequestService(RentalRequestRepository,EquipmentRepository,RentalRequestFactory)
+        - request_repository
+        - equipment_repository
+        - rental_request_factory
+        + RentalRequestService(request_repository,equipment_repository,rental_request_factory)
+        + create_request(event) OperationResult
+        + find_by_id(UUID)
+        + add_position(request,str,int) OperationResult
     }
     class RequestPositionRow {
-        <<record>>
-        - String rentalRequestId
-        - String equipmentCode
-        - String equipmentName
-        - int requestedQuantity
-        - String availabilityStatus
-        + rentalRequestId() String
-        + equipmentCode() String
-        + equipmentName() String
-        + requestedQuantity() int
-        + availabilityStatus() String
-        + RequestPositionRow(String,String,String,int,String)
+        <<dataclass>>
+        + str rental_request_id
+        + str equipment_code
+        + str equipment_name
+        + int requested_quantity
+        + str availability_status
     }
     class WarehouseService {
         <<interface>>
-        + getAvailableQuantity(String) int
-        + reserve(EquipmentItem) boolean
-        + release(EquipmentItem) void
+        + get_available_quantity(str) int*
+        + reserve(item) bool*
+        + release(item) None*
     }
     class AwaitingInspectionState {
-        + canFormEquipmentSet() boolean
-        + canStartInstallation() boolean
-        + canCompleteInstallation() boolean
-        + canStartDismantling() boolean
-        + canReportDamage() boolean
-        + canCompleteReturn() boolean
-        + formEquipmentSet(RentalRequest) void
-        + startInstallation(RentalRequest) void
-        + completeInstallation(RentalRequest) void
-        + startDismantling(RentalRequest) void
-        + completeReturn(RentalRequest) void
+        + can_form_equipment_set() bool
+        + can_start_installation() bool
+        + can_complete_installation() bool
+        + can_start_dismantling() bool
+        + can_report_damage() bool
+        + can_complete_return() bool
+        + form_equipment_set(request) None
+        + start_installation(request) None
+        + complete_installation(request) None
+        + start_dismantling(request) None
+        + complete_return(request) None
     }
     class CompletedState {
-        + canFormEquipmentSet() boolean
-        + canStartInstallation() boolean
-        + canCompleteInstallation() boolean
-        + canStartDismantling() boolean
-        + canReportDamage() boolean
-        + canCompleteReturn() boolean
-        + formEquipmentSet(RentalRequest) void
-        + startInstallation(RentalRequest) void
-        + completeInstallation(RentalRequest) void
-        + startDismantling(RentalRequest) void
-        + completeReturn(RentalRequest) void
+        + can_form_equipment_set() bool
+        + can_start_installation() bool
+        + can_complete_installation() bool
+        + can_start_dismantling() bool
+        + can_report_damage() bool
+        + can_complete_return() bool
+        + form_equipment_set(request) None
+        + start_installation(request) None
+        + complete_installation(request) None
+        + start_dismantling(request) None
+        + complete_return(request) None
     }
     class EquipmentSetReadyState {
-        + canFormEquipmentSet() boolean
-        + canStartInstallation() boolean
-        + canCompleteInstallation() boolean
-        + canStartDismantling() boolean
-        + canReportDamage() boolean
-        + canCompleteReturn() boolean
-        + formEquipmentSet(RentalRequest) void
-        + startInstallation(RentalRequest) void
-        + completeInstallation(RentalRequest) void
-        + startDismantling(RentalRequest) void
-        + completeReturn(RentalRequest) void
+        + can_form_equipment_set() bool
+        + can_start_installation() bool
+        + can_complete_installation() bool
+        + can_start_dismantling() bool
+        + can_report_damage() bool
+        + can_complete_return() bool
+        + form_equipment_set(request) None
+        + start_installation(request) None
+        + complete_installation(request) None
+        + start_dismantling(request) None
+        + complete_return(request) None
     }
     class InstallationState {
-        - boolean installationCompleted
-        + canFormEquipmentSet() boolean
-        + canStartInstallation() boolean
-        + canCompleteInstallation() boolean
-        + canStartDismantling() boolean
-        + canReportDamage() boolean
-        + canCompleteReturn() boolean
-        + formEquipmentSet(RentalRequest) void
-        + startInstallation(RentalRequest) void
-        + completeInstallation(RentalRequest) void
-        + startDismantling(RentalRequest) void
-        + completeReturn(RentalRequest) void
+        - installation_completed
+        + InstallationState()
+        + can_form_equipment_set() bool
+        + can_start_installation() bool
+        + can_complete_installation() bool
+        + can_start_dismantling() bool
+        + can_report_damage() bool
+        + can_complete_return() bool
+        + form_equipment_set(request) None
+        + start_installation(request) None
+        + complete_installation(request) None
+        + start_dismantling(request) None
+        + complete_return(request) None
     }
     class NewState {
-        + canFormEquipmentSet() boolean
-        + canStartInstallation() boolean
-        + canCompleteInstallation() boolean
-        + canStartDismantling() boolean
-        + canReportDamage() boolean
-        + canCompleteReturn() boolean
-        + formEquipmentSet(RentalRequest) void
-        + startInstallation(RentalRequest) void
-        + completeInstallation(RentalRequest) void
-        + startDismantling(RentalRequest) void
-        + completeReturn(RentalRequest) void
+        + can_form_equipment_set() bool
+        + can_start_installation() bool
+        + can_complete_installation() bool
+        + can_start_dismantling() bool
+        + can_report_damage() bool
+        + can_complete_return() bool
+        + form_equipment_set(request) None
+        + start_installation(request) None
+        + complete_installation(request) None
+        + start_dismantling(request) None
+        + complete_return(request) None
     }
     class RentalRequestState {
         <<interface>>
-        + canFormEquipmentSet() boolean
-        + canStartInstallation() boolean
-        + canCompleteInstallation() boolean
-        + canStartDismantling() boolean
-        + canReportDamage() boolean
-        + canCompleteReturn() boolean
-        + formEquipmentSet(RentalRequest) void
-        + startInstallation(RentalRequest) void
-        + completeInstallation(RentalRequest) void
-        + startDismantling(RentalRequest) void
-        + completeReturn(RentalRequest) void
+        + can_form_equipment_set() bool*
+        + can_start_installation() bool*
+        + can_complete_installation() bool*
+        + can_start_dismantling() bool*
+        + can_report_damage() bool*
+        + can_complete_return() bool*
+        + form_equipment_set(request) None*
+        + start_installation(request) None*
+        + complete_installation(request) None*
+        + start_dismantling(request) None*
+        + complete_return(request) None*
     }
 }
 
 namespace view {
     class EventRentalWebResponse {
-        <<record>>
-        - int statusCode
-        - Map~String,Object~ data
-        + statusCode() int
-        + data() Map~String,Object~
-        + getStatusCode() int
-        + getData() Map~String,Object~
-        + EventRentalWebResponse(int,Map~String,Object~)
+        <<dataclass>>
+        + int status_code
+        + dict~str,Any~ data
     }
     class EventRentalWebView {
         + read(RentalRequestResult) EventRentalWebResponse
         + mutation(RentalRequestResult) EventRentalWebResponse
-        + malformedRequest() EventRentalWebResponse
-        + internalServerError() EventRentalWebResponse
-        - positionData(RequestPosition) Map~String,Object~
-        - message(int,String) EventRentalWebResponse
+        + malformed_request() EventRentalWebResponse
+        + internal_server_error() EventRentalWebResponse
+        - position_data(position) dict$
+        - message(int,str) EventRentalWebResponse$
     }
     class WebPage {
         + renderPositions(List~RequestPosition~) void
@@ -466,74 +434,92 @@ namespace view {
 
 namespace controller {
     class EventRentalController {
-        - RentalRequest rentalRequest
-        - EventRentalWebView view
+        - rental_request
+        - view
+        + EventRentalController(rental_request,view)
         + read() EventRentalWebResponse
-        + create(Object,Object,Object,Object) EventRentalWebResponse
-        + update(String,Object,boolean,Object,Object,Object) EventRentalWebResponse
-        + delete(String) EventRentalWebResponse
-        + malformedRequest() EventRentalWebResponse
-        + internalServerError() EventRentalWebResponse
-        + EventRentalController(RentalRequest,EventRentalWebView)
+        + create(Any,Any,Any,Any) EventRentalWebResponse
+        + update(str,Any,bool,Any,Any,Any) EventRentalWebResponse
+        + delete(str) EventRentalWebResponse
+        + malformed_request() EventRentalWebResponse
+        + internal_server_error() EventRentalWebResponse
     }
 }
 
 namespace infrastructure {
     class EventRentalModule {
-        # configure() void
-        ~ provideConnection() Connection
+        - database_path
+        - connection
+        - PositionStorageService position_storage_service
+        - EventRentalWebServer web_server
+        + EventRentalModule(str | Path,Connection)
+        + connection() Connection
+        + position_storage_service() PositionStorageService
+        + web_server() EventRentalWebServer
     }
-    class GuiceRentalRequestFactory {
-        - Injector rootInjector
-        + create(Event) RentalRequest
-        # configure() void
-        + GuiceRentalRequestFactory(Injector)
+    class ModuleRentalRequestFactory {
+        - module
+        + ModuleRentalRequestFactory(module)
+        + create(event) RentalRequest
     }
-    class Main {
-        + main(String[]) void
-        - ensureLoaded(RentalRequestResult) void
-        - hasCause(Throwable,Class~? extends Throwable~) boolean
-        - stopAndClose(EventRentalWebServer,Connection,AtomicBoolean) void
-        ~ reportFailure(String) int
-        ~ failureMessage(Throwable) String
+    class main {
+        <<module>>
+        + main() int
+        + report_failure(str) int
+        + failure_message(BaseException) str
+        - is_bind_error(BaseException) bool
+        - has_cause(BaseException,predicate) bool
+        - ensure_loaded(RentalRequestResult) None
+        - stop_and_close(server,connection) None
+        + run() None
     }
     class SQLitePositionStorageService {
-        - Connection connection
-        + prepareCurrentDataSet() void
-        + savePosition(RentalRequest,RequestPosition) void
-        + readPositions() List~RequestPositionRow~
-        + updatePosition(String,RequestPosition) void
-        + deletePosition(String) void
+        - connection
         + SQLitePositionStorageService(Connection)
+        + prepare_current_data_set() None
+        + save_position(request,position) None
+        + read_positions() list~RequestPositionRow~
+        + update_position(str,position) None
+        + delete_position(str) None
     }
     class EventRentalWebServer {
         <<interface>>
-        + start(EventRentalController,int) void
-        + stop() void
+        + start(controller,int) None*
+        + stop() None*
     }
-    class JavalinEventRentalWebServer {
-        - ObjectMapper mapper
-        - Javalin app
-        - EventRentalController controller
-        + start(EventRentalController,int) void
-        + stop() void
-        - handleMutation(Context,boolean) void
-        - readObject(Context) JsonNode
-        - value(JsonNode,String) Object
-        - write(Context,EventRentalWebResponse) void
-        + JavalinEventRentalWebServer()
-    }
-    class AbstractModule {
-        # configure() void
-    }
-    class Injector {
-        <<interface>>
-        + createChildInjector(Module[]) Injector
-        + getInstance(Class) Object
+    class FastAPIEventRentalWebServer {
+        - controller
+        - Server server
+        - Thread thread
+        - list~socket~ sockets
+        + FastAPIEventRentalWebServer()
+        + create_app(controller) FastAPI
+        + start(controller,int) None
+        - bind(int) list~socket~$
+        + stop() None
+        - handle_mutation(body,str) EventRentalWebResponse
+        - guarded(action) EventRentalWebResponse
+        - value(dict,str)$
+        - write(EventRentalWebResponse) JSONResponse$
     }
     class Connection {
-        <<interface>>
-        + close() void
+        <<external>>
+        + execute(str,tuple) Cursor
+        + close() None
+    }
+    class FastAPI {
+        <<external>>
+        + get(str)
+        + post(str)
+        + put(str)
+        + delete(str)
+        + mount(str,StaticFiles)
+    }
+    class Server {
+        <<external>>
+        + run(list~socket~) None
+        + bool should_exit
+        + bool started
     }
 }
 
@@ -598,17 +584,18 @@ namespace infrastructure {
     EventRentalController --> EventRentalWebView
     EventRentalWebView --> EventRentalWebResponse
     EventRentalWebView --> WebPage
-    EventRentalWebServer <|.. JavalinEventRentalWebServer
-    JavalinEventRentalWebServer --> EventRentalController
-    EventRentalModule --|> AbstractModule
+    EventRentalWebServer <|.. FastAPIEventRentalWebServer
+    FastAPIEventRentalWebServer --> EventRentalController
     EventRentalModule --> PositionStorageService
     EventRentalModule --> EventRentalWebServer
     EventRentalModule ..> Connection
-    GuiceRentalRequestFactory --> Injector
-    GuiceRentalRequestFactory ..> RentalRequest
-    Main ..> Injector
-    Main ..> EventRentalModule
-    Main ..> GuiceRentalRequestFactory
-    Main ..> EventRentalWebServer
-    Main ..> Connection
+    ModuleRentalRequestFactory ..> RentalRequest
+    main ..> EventRentalModule
+    main ..> ModuleRentalRequestFactory
+    main ..> EventRentalWebServer
+    main ..> Connection
+    RentalRequestFactory <|.. ModuleRentalRequestFactory
+    ModuleRentalRequestFactory --> EventRentalModule
+    FastAPIEventRentalWebServer ..> FastAPI
+    FastAPIEventRentalWebServer --> Server
 ```

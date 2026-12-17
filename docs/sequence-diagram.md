@@ -6,12 +6,11 @@ sequenceDiagram
     actor User as Користувач
 
     box infrastructure
-        participant Main
-        participant Injector
+        participant main
         participant EventRentalModule
-        participant GuiceRentalRequestFactory
+        participant ModuleRentalRequestFactory
         participant EventRentalWebServer
-        participant JavalinEventRentalWebServer
+        participant FastAPIEventRentalWebServer
         participant SQLitePositionStorageService
         participant Connection
     end
@@ -29,32 +28,34 @@ sequenceDiagram
         participant EventRentalController
     end
 
-    Main->>Injector: createInjector(EventRentalModule)
-    Injector->>EventRentalModule: зв'язати singleton Connection, сховище й вебсервер
-    EventRentalModule->>Connection: відкрити target/eventrental.db
-    EventRentalModule-->>Injector: готові залежності
-    Main->>PositionStorageService: prepareCurrentDataSet()
+    main->>EventRentalModule: EventRentalModule()
+    main->>EventRentalModule: connection(), position_storage_service(), web_server()
+    EventRentalModule->>Connection: sqlite3.connect(data/eventrental.db)
+    EventRentalModule-->>main: singleton Connection, сховище й вебсервер
+    main->>PositionStorageService: prepare_current_data_set()
     PositionStorageService->>SQLitePositionStorageService: створити таблицю, якщо її немає
     SQLitePositionStorageService->>Connection: CREATE TABLE IF NOT EXISTS
-    Main->>GuiceRentalRequestFactory: create(Event «Корпоративна конференція»)
-    GuiceRentalRequestFactory->>Injector: створити RentalRequest для Event
-    Injector-->>Main: RentalRequest
-    Main->>RentalRequest: readPositions()
-    RentalRequest->>PositionStorageService: readPositions()
+    main->>ModuleRentalRequestFactory: create(Event «Корпоративна конференція»)
+    ModuleRentalRequestFactory->>EventRentalModule: position_storage_service()
+    ModuleRentalRequestFactory-->>main: RentalRequest(event, storage)
+    main->>RentalRequest: read_positions()
+    RentalRequest->>PositionStorageService: read_positions()
     PositionStorageService->>SQLitePositionStorageService: SELECT усіх позицій
     SQLitePositionStorageService->>Connection: читання рядків
     Connection-->>RentalRequest: RequestPositionRow[]
-    RentalRequest-->>Main: READ_SUCCESS і RequestPosition[]
-    Main->>EventRentalController: new(request, view)
-    Main->>EventRentalWebServer: start(controller, 8080)
-    EventRentalWebServer->>JavalinEventRentalWebServer: зареєструвати маршрути й ресурси
-    JavalinEventRentalWebServer-->>Main: сервер запущено
+    RentalRequest-->>main: READ_SUCCESS і RequestPosition[]
+    main->>EventRentalController: EventRentalController(request, view)
+    main->>EventRentalWebServer: start(controller, 8080)
+    EventRentalWebServer->>FastAPIEventRentalWebServer: create_app(controller): маршрути й static/
+    FastAPIEventRentalWebServer->>FastAPIEventRentalWebServer: bind :8080, uvicorn.Server у потоці
+    FastAPIEventRentalWebServer-->>main: сервер запущено
+    main->>User: «Вебсервер запущено: http://localhost:8080/»
 
     User->>WebPage: відкрити сторінку
-    WebPage->>JavalinEventRentalWebServer: GET /api/EventRental
-    JavalinEventRentalWebServer->>EventRentalController: read()
-    EventRentalController->>RentalRequest: readPositions()
-    RentalRequest->>PositionStorageService: readPositions()
+    WebPage->>FastAPIEventRentalWebServer: GET /api/EventRental
+    FastAPIEventRentalWebServer->>EventRentalController: read()
+    EventRentalController->>RentalRequest: read_positions()
+    RentalRequest->>PositionStorageService: read_positions()
     PositionStorageService->>SQLitePositionStorageService: читати всі рядки
     SQLitePositionStorageService->>Connection: SELECT
     Connection-->>RentalRequest: RequestPosition[]
@@ -64,13 +65,13 @@ sequenceDiagram
     EventRentalWebResponse-->>WebPage: показати рядки або «Позицій заявки ще немає»
 
     User->>WebPage: надіслати форму додавання
-    WebPage->>JavalinEventRentalWebServer: POST /api/EventRental з JSON
-    JavalinEventRentalWebServer->>EventRentalController: передати розібрані значення
-    EventRentalController->>RequestPosition: fromRequestValues(...)
+    WebPage->>FastAPIEventRentalWebServer: POST /api/EventRental з JSON
+    FastAPIEventRentalWebServer->>EventRentalController: передати розібрані значення
+    EventRentalController->>RequestPosition: from_request_values(...)
     RequestPosition-->>EventRentalController: зберегти значення без перевірки
-    EventRentalController->>RentalRequest: addRequestPosition(position)
+    EventRentalController->>RentalRequest: add_request_position(position)
     RentalRequest->>RentalRequest: перевірити R6, R1, R2, R3, R4
-    RentalRequest->>PositionStorageService: savePosition(request, position)
+    RentalRequest->>PositionStorageService: save_position(request, position)
     PositionStorageService->>SQLitePositionStorageService: INSERT позиції
     SQLitePositionStorageService->>Connection: записати рядок
     Connection-->>RentalRequest: успіх збереження
@@ -78,8 +79,8 @@ sequenceDiagram
     EventRentalController->>EventRentalWebView: mutation(result)
     EventRentalWebView->>EventRentalWebResponse: HTTP 201 та message
     EventRentalWebResponse-->>WebPage: показати повідомлення про успіх
-    WebPage->>JavalinEventRentalWebServer: повторний GET списку
-    JavalinEventRentalWebServer-->>WebPage: HTTP 200 з актуальними позиціями
+    WebPage->>FastAPIEventRentalWebServer: повторний GET списку
+    FastAPIEventRentalWebServer-->>WebPage: HTTP 200 з актуальними позиціями
     alt порушено R1, R2, R3 або R4
         RentalRequest-->>EventRentalController: VALIDATION_FAILURE з конкретним полем/кодом
         EventRentalController->>EventRentalWebView: mutation(result)
@@ -94,42 +95,42 @@ sequenceDiagram
     end
 
     User->>WebPage: змінити наявну позицію
-    WebPage->>JavalinEventRentalWebServer: PUT /api/EventRental/{equipmentCode}
-    JavalinEventRentalWebServer->>EventRentalController: шлях та значення тіла
-    EventRentalController->>RequestPosition: fromRequestValues(...)
-    EventRentalController->>RentalRequest: updateRequestPosition(pathCode, position)
+    WebPage->>FastAPIEventRentalWebServer: PUT /api/EventRental/{equipmentCode}
+    FastAPIEventRentalWebServer->>EventRentalController: шлях та значення тіла
+    EventRentalController->>RequestPosition: from_request_values(...)
+    EventRentalController->>RentalRequest: update_request_position(path_code, position)
     RentalRequest->>RentalRequest: перевірити R6, R7, R1, R2, R3, R5
-    RentalRequest->>PositionStorageService: updatePosition(pathCode, position)
+    RentalRequest->>PositionStorageService: update_position(path_code, position)
     PositionStorageService->>SQLitePositionStorageService: UPDATE за equipmentCode
     SQLitePositionStorageService->>Connection: записати зміни
     RentalRequest-->>EventRentalController: POSITION_UPDATED
     EventRentalController->>EventRentalWebView: mutation(result)
     EventRentalWebView-->>WebPage: HTTP 200, українське повідомлення
-    WebPage->>JavalinEventRentalWebServer: повторний GET списку
-    JavalinEventRentalWebServer-->>WebPage: актуальний список
+    WebPage->>FastAPIEventRentalWebServer: повторний GET списку
+    FastAPIEventRentalWebServer-->>WebPage: актуальний список
     alt відсутній код або R1/R2/R3/R5
         RentalRequest-->>EventRentalController: NOT_FOUND або VALIDATION_FAILURE
         EventRentalWebView-->>WebPage: HTTP 404 або 400, позиція не змінена
     end
 
     User->>WebPage: видалити позицію
-    WebPage->>JavalinEventRentalWebServer: DELETE /api/EventRental/{equipmentCode}
-    JavalinEventRentalWebServer->>EventRentalController: delete(pathCode)
-    EventRentalController->>RentalRequest: removeRequestPosition(pathCode)
+    WebPage->>FastAPIEventRentalWebServer: DELETE /api/EventRental/{equipmentCode}
+    FastAPIEventRentalWebServer->>EventRentalController: delete(path_code)
+    EventRentalController->>RentalRequest: remove_request_position(path_code)
     RentalRequest->>RentalRequest: перевірити R6 та R7
-    RentalRequest->>PositionStorageService: deletePosition(pathCode)
+    RentalRequest->>PositionStorageService: delete_position(path_code)
     PositionStorageService->>SQLitePositionStorageService: DELETE за equipmentCode
     SQLitePositionStorageService->>Connection: видалити рядок
     RentalRequest-->>EventRentalController: POSITION_DELETED
     EventRentalController->>EventRentalWebView: mutation(result)
     EventRentalWebView-->>WebPage: HTTP 200, українське повідомлення
-    WebPage->>JavalinEventRentalWebServer: повторний GET списку
-    JavalinEventRentalWebServer-->>WebPage: список без видаленої позиції
+    WebPage->>FastAPIEventRentalWebServer: повторний GET списку
+    FastAPIEventRentalWebServer-->>WebPage: список без видаленої позиції
     alt код відсутній або зміна заборонена
         EventRentalWebView-->>WebPage: HTTP 404 або HTTP 409 без зміни даних
     end
 
-    User->>Main: Ctrl+C
-    Main->>EventRentalWebServer: stop()
-    Main->>Connection: close()
+    User->>main: Ctrl+C
+    main->>EventRentalWebServer: stop()
+    main->>Connection: close()
 ```
