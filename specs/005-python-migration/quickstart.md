@@ -3,13 +3,13 @@
 ## Передумови
 
 - встановлений uv;
-- Python 3.14.11 доступний uv;
+- Python 3.14.10 доступний uv;
 - порт 8080 вільний.
 
 ## Встановлення й запуск
 
 ```powershell
-uv sync
+uv sync --extra dev
 uv run eventrental
 ```
 

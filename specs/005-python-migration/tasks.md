@@ -18,8 +18,8 @@
 
 - [X] T001 Перемістити теку src/ повністю до legacy-java/src/ і перевірити контрольну суму перенесених Java-файлів.
 - [X] T002 Перемістити pom.xml повністю до legacy-java/pom.xml і не змінювати архівні Java-файли.
-- [X] T003 Створити кореневий проєкт Python у pyproject.toml із Python 3.14.11, uv 0.12.19, FastAPI 0.168.1, Uvicorn 0.57.0 і pytest 9.2.0.
-- [X] T004 Додати HTTPX 0.29.0 у dev-залежності для contract-тестів у pyproject.toml.
+- [X] T003 Створити кореневий проєкт Python у pyproject.toml із Python 3.14.10, uv 0.12.19, FastAPI 0.168.1, Uvicorn 0.57.0 і pytest 9.2.0.
+- [X] T004 ~~Додати HTTPX 0.29.0 у dev-залежності~~ — скасовано на ітерації 2: HTTP-тести працюють із реальним сервером через `urllib`, HTTPX вилучено з `pyproject.toml`.
 - [X] T005 Додати package структуру src/eventrental/__init__.py, src/eventrental/__main__.py і src/eventrental/main.py.
 - [X] T006 Створити каталоги пакетів src/eventrental/model/, src/eventrental/service/, src/eventrental/controller/, src/eventrental/view/, src/eventrental/web/ і src/eventrental/static/.
 - [X] T007 Додати data/ і *.db до .gitignore для постійної SQLite-БД.
@@ -33,12 +33,12 @@
 **⚠️ CRITICAL**: Жодна фаза користувацької історії не починається до завершення цієї фази.
 
 - [X] T008 Створити enum AvailabilityStatus зі значеннями AVAILABLE, PARTIALLY_AVAILABLE і UNAVAILABLE у src/eventrental/model/availability_status.py.
-- [X] T009 Створити RentalRequestResult з видами SUCCESS, VALIDATION_FAILURE, NOT_FOUND, STATE_CHANGE_FORBIDDEN і STORAGE_FAILURE в src/eventrental/model/rental_request_result.py.
+- [X] T009 Створити RentalRequestResult з вкладеним enum Kind (READ_SUCCESS, POSITION_ADDED, POSITION_UPDATED, POSITION_DELETED, VALIDATION_FAILURE, NOT_FOUND, STATE_CHANGE_FORBIDDEN, STORAGE_FAILURE) як у Java в src/eventrental/model/rental_request_result.py.
 - [X] T010 Створити клас RequestPosition з атрибутами equipment_code: str, equipment_name: str, requested_quantity: int і availability_status: AvailabilityStatus у src/eventrental/model/request_position.py.
 - [X] T011 Реалізувати перевіряючий конструктор і безпомилковий спосіб створення RequestPosition зі сирих значень запиту у src/eventrental/model/request_position.py.
-- [X] T012 Створити Protocol PositionStorageService з методами prepare_current_data_set(), read_positions(), save_position(request, position), update_position(equipment_code, position) і delete_position(equipment_code) у src/eventrental/service/interfaces.py.
-- [X] T013 Реалізувати SQLitePositionStorageService зі стандартним sqlite3 і єдиним SQL-класом у src/eventrental/service/sqlite_position_storage.py.
-- [X] T014 Реалізувати CREATE TABLE IF NOT EXISTS для request_positions із колонками rental_request_id TEXT NOT NULL, equipment_code TEXT NOT NULL, equipment_name TEXT NOT NULL, requested_quantity INTEGER NOT NULL, availability_status TEXT NOT NULL і PRIMARY KEY (rental_request_id, equipment_code) у src/eventrental/service/sqlite_position_storage.py.
+- [X] T012 Створити ABC PositionStorageService з методами prepare_current_data_set(), read_positions(), save_position(request, position), update_position(equipment_code, position) і delete_position(equipment_code) у src/eventrental/service/position_storage_service.py.
+- [X] T013 Реалізувати SQLitePositionStorageService зі стандартним sqlite3 і єдиним SQL-класом у src/eventrental/persistence/sqlite_position_storage_service.py.
+- [X] T014 Реалізувати CREATE TABLE IF NOT EXISTS для request_positions із колонками rental_request_id TEXT NOT NULL, equipment_code TEXT NOT NULL, equipment_name TEXT NOT NULL, requested_quantity INTEGER NOT NULL, availability_status TEXT NOT NULL і PRIMARY KEY (rental_request_id, equipment_code) у src/eventrental/persistence/sqlite_position_storage_service.py.
 - [X] T015 Створити спільні pytest-фікстури тимчасових SQLite-файлів і підставних сховищ у tests/conftest.py.
 
 **Checkpoint**: Базові абстракції й сховище готові; реалізацію користувацьких історій можна паралелізувати.
@@ -54,9 +54,9 @@
 ### Tests for User Story 1 (required by specification)
 
 - [X] T016 [P] [US1] Додати unit-тест класу RentalRequest для успішного читання порожньої БД і перечитування позицій у tests/unit/test_rental_request.py.
-- [X] T017 [P] [US1] Додати contract-тест GET /api/EventRental із успіхом HTTP 200 і JSON {positions:[...]} у tests/contract/test_event_rental_api.py.
-- [X] T018 [P] [US1] Додати contract-тест відмови читання сховища з HTTP 500 і {"message":"Не вдалося прочитати дані."} у tests/contract/test_event_rental_api.py.
-- [X] T019 [P] [US1] Додати integration-тест тимчасового SQLite-сховища для CREATE TABLE IF NOT EXISTS, читання і збереження рядків у tests/integration/test_sqlite_position_storage.py.
+- [X] T017 [P] [US1] Додати contract-тест GET /api/EventRental із успіхом HTTP 200 і JSON {positions:[...]} у tests/integration/test_fastapi_web_server_integration.py.
+- [X] T018 [P] [US1] Додати contract-тест відмови читання сховища з HTTP 500 і {"message":"Не вдалося прочитати дані."} у tests/integration/test_fastapi_web_server_integration.py.
+- [X] T019 [P] [US1] Додати integration-тест тимчасового SQLite-сховища для CREATE TABLE IF NOT EXISTS, читання і збереження рядків у tests/integration/test_sqlite_position_storage_integration.py.
 
 ### Implementation for User Story 1
 
@@ -64,7 +64,7 @@
 - [X] T021 [P] [US1] Реалізувати читання всіх рядків request_positions у RentalRequest.read_positions() без видалення наявних рядків у src/eventrental/model/rental_request.py.
 - [X] T022 [P] [US1] Створити EventRentalController для передачі розібраних значень моделі без предметних перевірок і SQL у src/eventrental/controller/event_rental_controller.py.
 - [X] T023 [P] [US1] Створити EventRentalWebView для перетворення доменних результатів на HTTP-коди і JSON у src/eventrental/view/event_rental_web_view.py.
-- [X] T024 [P] [US1] Створити Protocol EventRentalWebServer і FastAPI-адаптер із маршрутами GET, POST, PUT і DELETE у src/eventrental/web/web_server.py і src/eventrental/web/fastapi_event_rental_web_server.py.
+- [X] T024 [P] [US1] Створити ABC EventRentalWebServer і FastAPI-адаптер із маршрутами GET, POST, PUT і DELETE у src/eventrental/web/event_rental_web_server.py і src/eventrental/web/fastapi_event_rental_web_server.py.
 - [X] T025 [US1] Перенести index.html, script.js і style.css з Java-статичних ресурсів у src/eventrental/static/ без зміни предметної UI-поведінки.
 - [X] T026 [US1] Зібрати композиційний корінь у src/eventrental/main.py і __main__.py; прив'язати SQLitePositionStorageService, RentalRequest, контролер, вигляд і FastAPI-сервер до Uvicorn на порту 8080.
 
@@ -80,14 +80,14 @@
 
 ### Tests for User Story 2 (required by specification)
 
-- [X] T027 [P] [US2] Додати unit-тести R1 для пустих або whitespace-only equipment_code і equipment_name з точними текстами Java у tests/unit/test_rental_request_rules.py.
-- [X] T028 [P] [US2] Додати parametrized unit-тести R2 для дробових, числових рядків і значень поза 1-100 із текстом `Поле requestedQuantity має бути цілим числом від 1 до 100.` у tests/unit/test_rental_request_rules.py.
-- [X] T029 [P] [US2] Додати unit-тест R3 для всіх дозволених і неприпустимих AvailabilityStatus із текстом `Поле availabilityStatus має дорівнювати AVAILABLE, PARTIALLY_AVAILABLE або UNAVAILABLE.` у tests/unit/test_rental_request_rules.py.
-- [X] T030 [P] [US2] Додати unit-тест R4 із повтореним equipment_code у даних сховища та текстом `Код обладнання <code> уже використано в заявці.` у tests/unit/test_rental_request_rules.py.
-- [X] T031 [P] [US2] Додати unit-тест R5 для різних equipmentCode у тілі й шляху PUT із текстом `Код обладнання <code> у тілі має відповідати коду <pathCode> у шляху.` у tests/unit/test_rental_request_rules.py.
-- [X] T032 [P] [US2] Додати unit-тест R6 для стану заявки, відмінного від NEW, на POST, PUT і DELETE у tests/unit/test_rental_request_rules.py.
-- [X] T033 [P] [US2] Додати unit-тести R7 для відсутніх позицій у PUT і DELETE з текстом `Позицію з кодом обладнання <equipmentCode> не знайдено.` у tests/unit/test_rental_request_rules.py.
-- [X] T034 [P] [US2] Додати unit-тест відмови сховища для читання, додавання, виправлення і видалення без зміни колекції у tests/unit/test_rental_request_storage_failures.py.
+- [X] T027 [P] [US2] Додати unit-тести R1 для пустих або whitespace-only equipment_code і equipment_name з точними текстами Java у tests/unit/test_validation_rules.py.
+- [X] T028 [P] [US2] Додати parametrized unit-тести R2 для дробових, числових рядків і значень поза 1-100 із текстом `Поле requestedQuantity має бути цілим числом від 1 до 100.` у tests/unit/test_validation_rules.py.
+- [X] T029 [P] [US2] Додати unit-тест R3 для всіх дозволених і неприпустимих AvailabilityStatus із текстом `Поле availabilityStatus має дорівнювати AVAILABLE, PARTIALLY_AVAILABLE або UNAVAILABLE.` у tests/unit/test_validation_rules.py.
+- [X] T030 [P] [US2] Додати unit-тест R4 із повтореним equipment_code у даних сховища та текстом `Код обладнання <code> уже використано в заявці.` у tests/unit/test_validation_rules.py.
+- [X] T031 [P] [US2] Додати unit-тест R5 для різних equipmentCode у тілі й шляху PUT із текстом `Код обладнання <code> у тілі має відповідати коду <pathCode> у шляху.` у tests/unit/test_validation_rules.py.
+- [X] T032 [P] [US2] Додати unit-тест R6 для стану заявки, відмінного від NEW, на POST, PUT і DELETE у tests/unit/test_validation_rules.py.
+- [X] T033 [P] [US2] Додати unit-тести R7 для відсутніх позицій у PUT і DELETE з текстом `Позицію з кодом обладнання <equipmentCode> не знайдено.` у tests/unit/test_validation_rules.py.
+- [X] T034 [P] [US2] Додати unit-тест відмови сховища для читання, додавання, виправлення і видалення без зміни колекції у tests/unit/test_rental_request.py.
 
 ### Implementation for User Story 2
 
@@ -108,14 +108,14 @@
 
 ### Tests for User Story 3 (required by specification)
 
-- [X] T039 [P] [US3] Додати contract-тест успішного POST /api/EventRental з HTTP 201 і {"message":"Позицію додано."} у tests/contract/test_event_rental_api.py.
-- [X] T040 [P] [US3] Додати contract-тест відмов POST /api/EventRental для неправильного JSON, R1-R4, R6 і storage failure у tests/contract/test_event_rental_api.py.
-- [X] T041 [P] [US3] Додати contract-тест успішного PUT /api/EventRental/{equipmentCode} з HTTP 200 і {"message":"Позицію виправлено."} у tests/contract/test_event_rental_api.py.
-- [X] T042 [P] [US3] Додати contract-тест відмов PUT для неправильного JSON, R1-R3/R5, HTTP 404/R7, R6 і storage failure у tests/contract/test_event_rental_api.py.
-- [X] T043 [P] [US3] Додати contract-тест успішного DELETE /api/EventRental/{equipmentCode} з HTTP 200 і {"message":"Позицію видалено."} у tests/contract/test_event_rental_api.py.
-- [X] T044 [P] [US3] Додати contract-тест відмов DELETE для HTTP 404/R7, R6 і storage failure у tests/contract/test_event_rental_api.py.
-- [X] T045 [P] [US3] Додати unit-тест controller/view-контрактів із підставним сховищем без фактичного SQLite у tests/unit/test_event_rental_controller_view.py.
-- [X] T046 [US3] Додати integration-тест повного POST→GET→PUT→DELETE циклу через ASGI HTTPX із тимчасовою БД у tests/integration/test_event_rental_asgi.py.
+- [X] T039 [P] [US3] Додати contract-тест успішного POST /api/EventRental з HTTP 201 і {"message":"Позицію додано."} у tests/integration/test_fastapi_web_server_integration.py.
+- [X] T040 [P] [US3] Додати contract-тест відмов POST /api/EventRental для неправильного JSON, R1-R4, R6 і storage failure у tests/integration/test_fastapi_web_server_integration.py.
+- [X] T041 [P] [US3] Додати contract-тест успішного PUT /api/EventRental/{equipmentCode} з HTTP 200 і {"message":"Позицію виправлено."} у tests/integration/test_fastapi_web_server_integration.py.
+- [X] T042 [P] [US3] Додати contract-тест відмов PUT для неправильного JSON, R1-R3/R5, HTTP 404/R7, R6 і storage failure у tests/integration/test_fastapi_web_server_integration.py.
+- [X] T043 [P] [US3] Додати contract-тест успішного DELETE /api/EventRental/{equipmentCode} з HTTP 200 і {"message":"Позицію видалено."} у tests/integration/test_fastapi_web_server_integration.py.
+- [X] T044 [P] [US3] Додати contract-тест відмов DELETE для HTTP 404/R7, R6 і storage failure у tests/integration/test_fastapi_web_server_integration.py.
+- [X] T045 [P] [US3] Додати unit-тест controller/view-контрактів із підставним сховищем без фактичного SQLite у tests/contract/test_event_rental_controller.py і tests/unit/test_event_rental_web_view.py.
+- [X] T046 [US3] Додати integration-тест повного POST→GET→PUT→DELETE циклу через реальний сервер і urllib із тимчасовою БД у tests/integration/test_fastapi_web_server_integration.py.
 
 ### Implementation for User Story 3
 
@@ -209,7 +209,7 @@
 
 ## Phase 6: Convergence
 
-- [ ] T063 Актуалізувати UML-діаграми й CRC-документацію у docs/class.mmd, docs/sequence.mmd, docs/state.mmd, docs/component.puml, docs/class-diagram.md, docs/sequence-diagram.md, docs/state-diagram.md, docs/crc-cards.md і docs/crc.md за Python-кодом зі збереженням нотації per FR-020/SC-007.
-- [ ] T064 Перенести Java unit-, integration- і contract-перевірки у pytest для моделей, R4-R7, storage failures, controller/view, маршрутів і повного ASGI-циклу; використовувати tests/support/FakePositionStorageService та ізольовану SQLite per FR-014/FR-016/FR-017/FR-018/SC-002-005.
-- [ ] T065 Розрізнити зайнятий порт 8080 і неочікувану помилку запуску у src/eventrental/main.py, зберігши точні українські повідомлення й код 1 лише для зайнятого порту per FR-013/US3/AC1.
-- [ ] T066 Перенести класи предметної області, репозиторії, ролі, сервіси, стани й EventRentalWebResponse із legacy-java до Python з тими самими назвами класів і поведінкою; перенести Java-тести до pytest, додати таблицю відповідності кожного класу в specs/005-python-migration/spec.md та актуалізувати docs Python-коду, замінивши Guice на композиційний корінь. legacy-java, docs/crc.xlsx і docs/usecase.puml не змінювати.
+- [X] T063 Актуалізувати UML-діаграми й CRC-документацію у docs/class.mmd, docs/sequence.mmd, docs/state.mmd, docs/component.puml, docs/class-diagram.md, docs/sequence-diagram.md, docs/state-diagram.md, docs/crc-cards.md і docs/crc.md за Python-кодом зі збереженням нотації per FR-020/SC-007.
+- [X] T064 Перенести Java unit-, integration- і contract-перевірки у pytest для моделей, R4-R7, storage failures, controller/view, маршрутів і повного ASGI-циклу; використовувати tests/support/FakePositionStorageService та ізольовану SQLite per FR-014/FR-016/FR-017/FR-018/SC-002-005.
+- [X] T065 Розрізнити зайнятий порт 8080 і неочікувану помилку запуску у src/eventrental/main.py, зберігши точні українські повідомлення (`ВІДМОВА: Порт 8080 зайнятий.` / `ВІДМОВА: Не вдалося запустити вебсервер.`) і код завершення 1 для будь-якої відмови запуску, як `System.exit(1)` у Java per FR-013/US3/AC1.
+- [X] T066 Перенести класи предметної області, репозиторії, ролі, сервіси, стани й EventRentalWebResponse із legacy-java до Python з тими самими назвами класів і поведінкою; перенести Java-тести до pytest, додати таблицю відповідності кожного класу в specs/005-python-migration/spec.md та актуалізувати docs Python-коду, замінивши Guice на композиційний корінь. legacy-java, docs/crc.xlsx і docs/usecase.puml не змінювати.

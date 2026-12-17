@@ -25,7 +25,7 @@
 
 ## PositionStorageService
 
-Python `Protocol` або `ABC` оголошує:
+Python `ABC` (`service/position_storage_service.py`) оголошує:
 
 - `prepare_current_data_set()`
 - `read_positions()`
